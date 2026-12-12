@@ -34,7 +34,11 @@ export const ArmoryView: React.FC<ArmoryViewProps> = ({
     planicie: <Sun className="w-4 h-4 text-amber-400" />,
     ancestral: <Sparkles className="w-4 h-4 text-amber-300" />,
     negro: <Skull className="w-4 h-4 text-purple-400" />,
-    eletrico: <Zap className="w-4 h-4 text-cyan-300" />
+    eletrico: <Zap className="w-4 h-4 text-cyan-300" />,
+    demonio: <Flame className="w-4 h-4 text-rose-500" />,
+    anjo: <Sparkles className="w-4 h-4 text-yellow-200" />,
+    alienigena: <Zap className="w-4 h-4 text-emerald-300" />,
+    floresta_encantada: <Trees className="w-4 h-4 text-pink-400" />
   };
 
   const filteredArmors = ALL_ARMORS.filter(armor => {

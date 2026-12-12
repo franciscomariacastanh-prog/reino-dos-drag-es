@@ -1,4 +1,4 @@
-import { DragonSkinStyle, DragonElement } from '../types';
+import { DragonSkinStyle, DragonElement, DragonRarity } from '../types';
 
 export interface DragonSkinDefinition {
   id: DragonSkinStyle;
@@ -6,7 +6,8 @@ export interface DragonSkinDefinition {
   category: string;
   tagline: string;
   description: string;
-  rarity: 'raro' | 'epico' | 'lendario' | 'tita';
+  rarity: DragonRarity;
+  isChroma?: boolean;
   recommendedElement?: DragonElement;
   primaryColor: string;
   secondaryColor: string;
@@ -41,6 +42,121 @@ export const DRAGON_SKINS: DragonSkinDefinition[] = [
       'Olhos reptilianos com fenda vertical e reflexo corneano'
     ],
     gradientBadge: 'from-amber-700 via-orange-600 to-stone-900'
+  },
+  {
+    id: 'chroma-prismatic-shift',
+    name: 'Croma Prismático Mutante',
+    category: 'Croma Vivo (Muda de Cor)',
+    tagline: 'Escamas prismáticas holográficas que mudam continuamente de cor em tempo real',
+    description: 'Uma pele extraordinária e exclusiva que refrata o espectro luminoso completo em ondas iridescentes contínuas: violeta, ciano, esmeralda, ouro e magenta dançam sobre o corpo do dragão.',
+    rarity: 'exclusivo',
+    isChroma: true,
+    primaryColor: '#7c3aed',
+    secondaryColor: '#06b6d4',
+    emissiveColor: '#f472b6',
+    bumpScale: 0.1,
+    roughness: 0.2,
+    metalness: 0.72,
+    emissiveIntensity: 1.15,
+    features: [
+      'Mudança contínua de cor em todo o espectro RGB em tempo real',
+      'Escamas prismáticas com reflexo metálico iridescente',
+      'Membrana alar arco-íris com veias luminosas dinâmicas',
+      'Olhos prismáticos que acompanham a mutação cromática'
+    ],
+    gradientBadge: 'from-pink-500 via-cyan-400 to-amber-400'
+  },
+  {
+    id: 'demon-abyss-hellfire',
+    name: 'Couraça Demoníaca do Abismo',
+    category: 'Demónio & Trevas Eternas',
+    tagline: 'Escamas de carvão infernal com fissuras de fogo carmesim e chamas negras',
+    description: 'Forjada nos círculos mais profundos do Bioma Demónio. Placas negras pontiagudas percorridas por veias de sangue ígneo e brasas eternas.',
+    rarity: 'eterno_mal',
+    recommendedElement: 'demonio',
+    primaryColor: '#120307',
+    secondaryColor: '#dc2626',
+    emissiveColor: '#ef4444',
+    bumpScale: 0.14,
+    roughness: 0.45,
+    metalness: 0.35,
+    emissiveIntensity: 1.25,
+    features: [
+      'Fissuras infernais carmesins entre placas demoníacas escuras',
+      'Relevo agressivo com cristas afiadas e reflexos de brasa',
+      'Asas coriáceas escarlates com veias de fogo abissal',
+      'Olhos demoníacos incandescentes em vermelho sangue'
+    ],
+    gradientBadge: 'from-red-700 via-rose-900 to-black'
+  },
+  {
+    id: 'angel-seraphic-radiance',
+    name: 'Plumagem Seráfica Celestial',
+    category: 'Anjo & Luz Divina',
+    tagline: 'Escamas de alabastro sagrado, ouro celestial e halos radiantes',
+    description: 'Pele divina tecida com luz pura do Bioma Anjo. Reflete a radiação solar em branco perolado e dourado celestial com runas angelicais.',
+    rarity: 'divino_bem',
+    recommendedElement: 'anjo',
+    primaryColor: '#e2e8f0',
+    secondaryColor: '#fbbf24',
+    emissiveColor: '#fef08a',
+    bumpScale: 0.08,
+    roughness: 0.24,
+    metalness: 0.65,
+    emissiveIntensity: 1.05,
+    features: [
+      'Placas branco-madrepérola com bordas de ouro celestial',
+      'Entalhes angélicos luminescentes em luz sagrada',
+      'Asas translúcidas douradas com brilho seráfico',
+      'Olhos celestiais radiantes de luz pura'
+    ],
+    gradientBadge: 'from-amber-200 via-yellow-400 to-sky-200'
+  },
+  {
+    id: 'alien-xeno-nebula',
+    name: 'Exoesqueleto Xeno-Nebuloso',
+    category: 'Bioma Alienígena',
+    tagline: 'Carapaça biomecânica extraterrestre com plasma néon ultravioleta',
+    description: 'Tecido orgânico-cósmico originário de galáxias distantes. Possui células alienígenas bioluminescentes verde-néon e púrpura cósmica que pulsam no escuro.',
+    rarity: 'exclusivo',
+    recommendedElement: 'alienigena',
+    primaryColor: '#140c2e',
+    secondaryColor: '#10b981',
+    emissiveColor: '#34d399',
+    bumpScale: 0.11,
+    roughness: 0.28,
+    metalness: 0.55,
+    emissiveIntensity: 1.2,
+    features: [
+      'Nódulos biomecânicos alienígenas bioluminescentes',
+      'Padrões geométricos extraterrestres em verde néon e roxo',
+      'Asas de plasma xeno-estelar com rede neural cósmica',
+      'Olhos de nebulosa extraterrestre de alto brilho'
+    ],
+    gradientBadge: 'from-emerald-400 via-purple-600 to-indigo-950'
+  },
+  {
+    id: 'enchanted-forest-fey',
+    name: 'Escamas Feéricas da Floresta Encantada',
+    category: 'Floresta Encantada',
+    tagline: 'Escamas de jade encantado com pólen mágico violeta-dourado e aura feérica',
+    description: 'Nascida sob as árvores luminosas da Floresta Encantada. Suas escamas absorvem magia feérica, cintilando em esmeralda, turquesa e magenta mágico.',
+    rarity: 'heroico',
+    recommendedElement: 'floresta_encantada',
+    primaryColor: '#064e3b',
+    secondaryColor: '#ec4899',
+    emissiveColor: '#a7f3d0',
+    bumpScale: 0.09,
+    roughness: 0.34,
+    metalness: 0.28,
+    emissiveIntensity: 0.95,
+    features: [
+      'Veias de magia feérica luminosa entre escamas esmeralda',
+      'Pólen encantado brilhante com reflexos rosa e turquesa',
+      'Asas delicadas de borboleta-dracônica encantada',
+      'Brilho místico suave contínuo na penumbra'
+    ],
+    gradientBadge: 'from-emerald-400 via-teal-500 to-pink-500'
   },
   {
     id: 'obsidian-crag-scales',
@@ -277,6 +393,14 @@ export function getDefaultSkinForElement(element: DragonElement): DragonSkinStyl
       return 'emerald-forest-wyrm';
     case 'pantano':
       return 'toxic-swamp-hydra';
+    case 'demonio':
+      return 'demon-abyss-hellfire';
+    case 'anjo':
+      return 'angel-seraphic-radiance';
+    case 'alienigena':
+      return 'alien-xeno-nebula';
+    case 'floresta_encantada':
+      return 'enchanted-forest-fey';
     case 'planicie':
     default:
       return 'realistic-drake-scales';

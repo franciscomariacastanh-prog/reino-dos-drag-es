@@ -1,5 +1,5 @@
 import { Dragon, Egg, Armor, DragonElement } from '../types';
-import { STARTER_MAGMA_TITAN, DRAGON_SPECIES_POOL } from './dragons';
+import { STARTER_MAGMA_TITAN, getPortalIslandDragons } from './dragons';
 import { ALL_ARMORS } from './armors';
 import { generateEggFromBiome } from './biomes';
 import { generateSecretIslandEgg } from './secretIslandData';
@@ -179,6 +179,9 @@ export function getCreatorExclusiveDragons(): Dragon[] {
       garras: ALL_ARMORS.find(a => a.id === 'armor_ice_claws_1')
     }
   });
+
+  // 5. All Chroma, Exclusive, Heroic, Eternal Good/Evil, Divine Good/Evil, & Alien Portal Island Dragons
+  result.push(...getPortalIslandDragons());
 
   return result;
 }

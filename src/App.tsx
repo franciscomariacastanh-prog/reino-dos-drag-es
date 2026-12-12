@@ -23,9 +23,11 @@ import { BattleArena } from './components/BattleArena';
 import { IncubatorModal } from './components/IncubatorModal';
 import { DragonWorld3D } from './components/DragonWorld3D';
 import { CreatorPanelModal } from './components/CreatorPanelModal';
+import { MultiplayerHubModal } from './components/MultiplayerHubModal';
 import { useMultiplayer } from './utils/useMultiplayer';
 import { DEFAULT_RIDER_CUSTOMIZATION } from './data/riderOutfits';
 import { MASTER_CREATOR_EMAIL, MASTER_CREATOR_NAME, getOmniTitanDragon, getLeviathanDragon } from './data/creatorPerks';
+import { getPortalIslandDragons } from './data/dragons';
 import { soundFx } from './utils/audio';
 import { 
   Flame, 
@@ -84,10 +86,11 @@ export default function App() {
     };
   });
 
-  // Dragons Squad (Permanent Magma Titan, Omni-Titan, and Leviathan)
+  // Dragons Squad (Permanent Magma Titan, Omni-Titan, Leviathan & Chroma Starter)
   const [dragons, setDragons] = useState<Dragon[]>(() => {
     const omniTitan = getOmniTitanDragon();
     const leviathan = getLeviathanDragon();
+    const chromaStarter = getPortalIslandDragons()[0];
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -100,14 +103,48 @@ export default function App() {
           if (!list.some(d => d.id === leviathan.id || d.name.toLowerCase().includes('leviathan'))) {
             list.push(leviathan);
           }
+          if (chromaStarter && !list.some(d => d.id === chromaStarter.id)) {
+            list.push(chromaStarter);
+          }
           return list;
         }
       }
     } catch (e) {
       console.error('Failed to load saved dragons', e);
     }
-    return [STARTER_MAGMA_TITAN, omniTitan, leviathan];
+    return chromaStarter
+      ? [STARTER_MAGMA_TITAN, omniTitan, leviathan, chromaStarter]
+      : [STARTER_MAGMA_TITAN, omniTitan, leviathan];
   });
+
+  // Persistent Diamonds & Coins collected in the 3D Portal Realms
+  const [diamonds, setDiamonds] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('dragon_currencies_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.diamonds === 'number') return parsed.diamonds;
+      }
+    } catch {}
+    return 150;
+  });
+
+  const [coins, setCoins] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('dragon_currencies_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.coins === 'number') return parsed.coins;
+      }
+    } catch {}
+    return 1500;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('dragon_currencies_v1', JSON.stringify({ diamonds, coins }));
+    } catch {}
+  }, [diamonds, coins]);
 
   const [activeDragonId, setActiveDragonId] = useState<string>(() => {
     try {
@@ -172,13 +209,15 @@ export default function App() {
 
   // Modals & Sound
   const [isIncubatorOpen, setIsIncubatorOpen] = useState<boolean>(false);
+  const [isMultiplayerHubOpen, setIsMultiplayerHubOpen] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Auto-grant Omni-Titan and Leviathan & clean username
+  // Auto-grant Omni-Titan, Leviathan, Prisma-Nova Cromático & clean username
   useEffect(() => {
     const omniTitan = getOmniTitanDragon();
     const leviathan = getLeviathanDragon();
+    const chromaStarter = getPortalIslandDragons()[0];
     let updated = false;
 
     setDragons(prev => {
@@ -191,11 +230,15 @@ export default function App() {
         list.push(leviathan);
         updated = true;
       }
+      if (chromaStarter && !list.some(d => d.id === chromaStarter.id)) {
+        list.push(chromaStarter);
+        updated = true;
+      }
       return updated ? list : prev;
     });
 
     if (updated) {
-      showToast('🐉 Leviathan e Omni-Titan foram adicionados ao teu esquadrão!');
+      showToast('🌈 Prisma-Nova Cromático, Leviathan e Omni-Titan estão no teu esquadrão!');
     }
 
     try {
@@ -280,7 +323,9 @@ export default function App() {
   };
 
   const handleMaxCurrencies = () => {
-    showToast(`💎 Moedas & Essências Infinitas ativadas exclusivamente para Francisco!`);
+    setDiamonds(9999999);
+    setCoins(9999999);
+    showToast(`💎 9.999.999 Diamantes & Moedas Infinitas ativadas para Francisco!`);
   };
 
   const handleToggleCreatorMode = () => {
@@ -516,9 +561,11 @@ export default function App() {
   ) => {
     setDragons(prev => prev.map(d => {
       if (d.id === dragonId) {
+        const isChromaSkin = skinStyle === 'chroma-prismatic-shift';
         const updatedVisual = {
           ...d.visual,
           skinStyle,
+          isChroma: isChromaSkin || d.visual?.isChroma,
           ...(customColors ? {
             primaryColor: customColors.primary,
             secondaryColor: customColors.secondary,
@@ -527,6 +574,7 @@ export default function App() {
         };
         const updated = {
           ...d,
+          isChroma: isChromaSkin || d.isChroma,
           visual: updatedVisual
         };
         if (d.id === activeDragonId) {
@@ -563,7 +611,7 @@ export default function App() {
                 </span>
               </div>
               <div className="text-[10px] text-white/40 tracking-wider uppercase font-mono">
-                Magma Primordial & 6 Biomas
+                Biomas, Portais & Dragões Croma
               </div>
             </div>
           </div>
@@ -609,7 +657,7 @@ export default function App() {
                   : 'text-white/60 hover:text-white hover:bg-white/5'
               }`}
             >
-              <Compass className="w-3.5 h-3.5 text-cyan-400" /> 6 Biomas & Ninhos
+              <Compass className="w-3.5 h-3.5 text-cyan-400" /> Biomas & Portais
             </button>
 
             <button
@@ -657,28 +705,41 @@ export default function App() {
 
           {/* Quick Header Counters & Controls */}
           <div className="flex items-center gap-3">
-            {/* Draconic Essence readout */}
-            <div className="hidden lg:flex items-center gap-2 border-r border-white/10 pr-3">
+            {/* Diamonds & Coins + Draconic Essence readout */}
+            <div className="hidden lg:flex items-center gap-3 border-r border-white/10 pr-3">
               <div className="text-right">
-                <div className="text-[10px] uppercase text-white/40 tracking-tighter">Essência Dracônica</div>
+                <div className="text-[10px] uppercase text-white/40 tracking-tighter">Diamantes</div>
+                <div className="text-cyan-300 font-mono text-xs font-bold">
+                  💎 {diamonds.toLocaleString()}
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-[10px] uppercase text-white/40 tracking-tighter">Moedas</div>
+                <div className="text-amber-300 font-mono text-xs font-bold">
+                  🪙 {coins.toLocaleString()}
+                </div>
+              </div>
+              <div className="text-right pl-1">
+                <div className="text-[10px] uppercase text-white/40 tracking-tighter">Essência</div>
                 <div className="text-orange-400 font-mono text-xs font-bold">
                   {isCreatorMode ? '∞ XP' : (dragons.reduce((acc, d) => acc + d.xp + (d.level * 250), 4500)).toLocaleString() + ' XP'}
                 </div>
               </div>
-              <div className="text-right pl-3">
-                <div className="text-[10px] uppercase text-white/40 tracking-tighter">Sucata Robótica</div>
-                <div className="text-cyan-400 font-mono text-xs font-bold">
-                  {isCreatorMode ? '∞ SC' : (eggInventory.filter(e => e.element === 'robotico').length * 450 + 1204).toLocaleString() + ' SC'}
-                </div>
-              </div>
             </div>
 
-            {/* Multiplayer Badge */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs font-mono">
+            {/* Interactive Multiplayer Badge & Hub Opener */}
+            <button
+              onClick={() => {
+                soundFx.playClick();
+                setIsMultiplayerHubOpen(true);
+              }}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/80 border border-emerald-500/50 text-emerald-300 text-xs font-mono transition-all active:scale-95 cursor-pointer shadow-sm"
+              title="Abrir Central Multijogador Online (Salas & Jogadores)"
+            >
               <Globe className="w-3.5 h-3.5 text-emerald-400" />
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
               <span>{multiplayer.remotePlayers.size + 1} Online</span>
-            </div>
+            </button>
 
             {/* Creator Panel Button */}
             <button
@@ -833,6 +894,10 @@ export default function App() {
             onOpenCreatorPanel={() => setIsCreatorPanelOpen(true)}
             multiplayer={multiplayer}
             onUpdateDragonSkin={handleUpdateDragonSkin}
+            diamonds={diamonds}
+            coins={coins}
+            onCollectDiamonds={(amt) => setDiamonds(prev => prev + amt)}
+            onCollectCoins={(amt) => setCoins(prev => prev + amt)}
           />
         )}
 
@@ -909,6 +974,28 @@ export default function App() {
         onlinePlayersCount={multiplayer.remotePlayers.size + 1}
         currentRoom={multiplayer.currentRoom}
         onChangeRoom={multiplayer.setCurrentRoom}
+      />
+
+      {/* GLOBAL MULTIPLAYER HUB MODAL (ACCESSIBLE FROM SANCTUARY OR ANY VIEW) */}
+      <MultiplayerHubModal
+        isOpen={isMultiplayerHubOpen}
+        onClose={() => setIsMultiplayerHubOpen(false)}
+        remotePlayers={multiplayer.remotePlayers}
+        chatMessages={multiplayer.chatMessages}
+        currentRoom={multiplayer.currentRoom}
+        onChangeRoom={(newRoom) => multiplayer.setCurrentRoom(newRoom)}
+        onSendChat={(msg) => multiplayer.sendChat(msg)}
+        onSendAction={(act, payload) => multiplayer.sendAction(act, payload)}
+        onTeleportToPlayer={(pos) => {
+          setIsMultiplayerHubOpen(false);
+          setCurrentView('world3d');
+          showToast(`Viajando até ao jogador aliado nas coordenadas [${Math.round(pos[0])}, ${Math.round(pos[2])}]...`);
+        }}
+        myPlayerId={multiplayer.myPlayerId}
+        myUsername={userProfile?.username || 'Francisco'}
+        myDragon={activeDragon}
+        isCreator={isCreatorMode}
+        pingMs={multiplayer.pingMs}
       />
     </div>
   );

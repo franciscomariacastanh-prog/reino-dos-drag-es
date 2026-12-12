@@ -380,14 +380,201 @@ export const BIOMES: Biome[] = [
         ]
       }
     ]
+  },
+
+  // 8. BIOMA DEMÓNIO (ILHA ASTRAL DOS 4 BIOMAS)
+  {
+    id: 'demonio',
+    name: 'Bioma Demónio',
+    tagline: 'Abismo Carmesim & Cidadela dos Eternos e Divinos do Mal',
+    description: 'Território vulcânico infernal além do Portal Astral. 90% de chance de gerar dragões Míticos, Heróicos, Eternos do Bem/Mal, Divinos do Bem/Mal e Croma!',
+    nestQualityLabel: '90% Mítico • Heróico • Eterno • Divino • Croma',
+    bgGradient: 'from-rose-950 via-red-950 to-black',
+    accentColor: '#ef4444',
+    textColor: 'text-rose-400',
+    borderColor: 'border-rose-500/40',
+    nestRarityWeights: {
+      mitico: 15,
+      heroico: 15,
+      eterno_mal: 25,
+      divino_mal: 25,
+      eterno_bem: 5,
+      divino_bem: 5,
+      lendario: 5,
+      exclusivo: 5
+    },
+    enemies: [
+      {
+        id: 'guard_demon_1',
+        name: 'Malakor, Cavaleiro do Abismo',
+        element: 'demonio',
+        level: 92,
+        maxHp: 6800,
+        currentHp: 6800,
+        atk: 760,
+        def: 610,
+        spd: 580,
+        rewardXp: 1850,
+        description: 'Demónio ancestral envolto em fogo carmesim eterno que guarda os ninhos infernais.',
+        skills: [
+          { name: 'Chama do Abismo Eterno', power: 245, desc: 'Incendeia a alma do adversário.' },
+          { name: 'Julgamento das Trevas', power: 320, desc: 'Impacto sombrio devastador.' }
+        ]
+      }
+    ]
+  },
+
+  // 9. BIOMA ANJO (ILHA ASTRAL DOS 4 BIOMAS)
+  {
+    id: 'anjo',
+    name: 'Bioma Anjo',
+    tagline: 'Templo Seráfico & Santuário dos Eternos e Divinos do Bem',
+    description: 'Reino luminoso de mármore celestial e auroras douradas. 90% de chance de gerar dragões Míticos, Heróicos, Eternos do Bem/Mal, Divinos do Bem/Mal e Croma!',
+    nestQualityLabel: '90% Mítico • Heróico • Eterno • Divino • Croma',
+    bgGradient: 'from-amber-950 via-sky-950 to-indigo-950',
+    accentColor: '#fbbf24',
+    textColor: 'text-amber-300',
+    borderColor: 'border-amber-400/40',
+    nestRarityWeights: {
+      mitico: 15,
+      heroico: 15,
+      eterno_bem: 25,
+      divino_bem: 25,
+      eterno_mal: 5,
+      divino_mal: 5,
+      lendario: 5,
+      exclusivo: 5
+    },
+    enemies: [
+      {
+        id: 'guard_angel_1',
+        name: 'Seraphiel, Guardião da Aurora',
+        element: 'anjo',
+        level: 94,
+        maxHp: 7100,
+        currentHp: 7100,
+        atk: 740,
+        def: 690,
+        spd: 640,
+        rewardXp: 1950,
+        description: 'Serafim alado de seis asas douradas que protege o altar divino.',
+        skills: [
+          { name: 'Lança de Luz Divina', power: 250, desc: 'Feixe celestial purificador.' },
+          { name: 'Explosão Seráfica', power: 330, desc: 'Onda radiante de luz eterna.' }
+        ]
+      }
+    ]
+  },
+
+  // 10. BIOMA ALIENÍGENA (ILHA ASTRAL DOS 4 BIOMAS)
+  {
+    id: 'alienigena',
+    name: 'Bioma Alienígena',
+    tagline: 'Cratera Cósmica & Ninhos Xeno-Cromáticos de Outro Mundo',
+    description: 'Bioma extraterrestre banhado por radiação néon e obeliscos alienígenas. 90% de chance de dragões Míticos, Heróicos, Eternos do Bem/Mal, Divinos do Bem/Mal e Croma!',
+    nestQualityLabel: '90% Mítico • Heróico • Eterno • Divino • Croma',
+    bgGradient: 'from-indigo-950 via-purple-950 to-emerald-950',
+    accentColor: '#34d399',
+    textColor: 'text-emerald-300',
+    borderColor: 'border-emerald-400/40',
+    nestRarityWeights: {
+      mitico: 20,
+      heroico: 18,
+      eterno_bem: 13,
+      eterno_mal: 13,
+      divino_bem: 13,
+      divino_mal: 13,
+      lendario: 5,
+      exclusivo: 5
+    },
+    enemies: [
+      {
+        id: 'guard_alien_1',
+        name: 'Xenodraco Observador Alfa',
+        element: 'alienigena',
+        level: 90,
+        maxHp: 6400,
+        currentHp: 6400,
+        atk: 790,
+        def: 590,
+        spd: 710,
+        rewardXp: 1900,
+        description: 'Entidade dracônica vinda de outra galáxia com plasma néon mutante.',
+        skills: [
+          { name: 'Feixe Antigravidade', power: 240, desc: 'Descarga de matéria cósmica.' },
+          { name: 'Supernova Xenomórfica', power: 340, desc: 'Explosão prismática interestelar.' }
+        ]
+      }
+    ]
+  },
+
+  // 11. BIOMA FLORESTA ENCANTADA (ILHA ASTRAL DOS 4 BIOMAS)
+  {
+    id: 'floresta_encantada',
+    name: 'Floresta Encantada',
+    tagline: 'Bosque Feérico Luminoso & Santuário das Fadas Dracônicas',
+    description: 'Floresta mágica com cogumelos brilhantes, riachos encantados e esporos arco-íris. 90% de chance de dragões Míticos, Heróicos, Eternos do Bem/Mal, Divinos do Bem/Mal e Croma!',
+    nestQualityLabel: '90% Mítico • Heróico • Eterno • Divino • Croma',
+    bgGradient: 'from-emerald-950 via-teal-950 to-fuchsia-950',
+    accentColor: '#f472b6',
+    textColor: 'text-pink-300',
+    borderColor: 'border-pink-400/40',
+    nestRarityWeights: {
+      mitico: 20,
+      heroico: 20,
+      eterno_bem: 15,
+      eterno_mal: 10,
+      divino_bem: 15,
+      divino_mal: 10,
+      lendario: 5,
+      exclusivo: 5
+    },
+    enemies: [
+      {
+        id: 'guard_fey_1',
+        name: 'Oberon, Guardião Feérico Encantado',
+        element: 'floresta_encantada',
+        level: 88,
+        maxHp: 6200,
+        currentHp: 6200,
+        atk: 710,
+        def: 650,
+        spd: 680,
+        rewardXp: 1750,
+        description: 'Dragão encantado rodeado por luzes de fada que mudam de cor ao voar.',
+        skills: [
+          { name: 'Pólen Prismático', power: 230, desc: 'Esporos encantados explosivos.' },
+          { name: 'Tempestade Feérica', power: 310, desc: 'Magia pura da floresta encantada.' }
+        ]
+      }
+    ]
   }
 ];
 
+function pickWeightedRarity(weights: Partial<Record<DragonRarity, number>>): DragonRarity {
+  const entries = Object.entries(weights).filter(([, w]) => (w ?? 0) > 0) as [DragonRarity, number][];
+  const total = entries.reduce((sum, [, w]) => sum + w, 0);
+  if (total <= 0) return 'tita';
+  let roll = Math.random() * total;
+  for (const [rarity, weight] of entries) {
+    roll -= weight;
+    if (roll <= 0) return rarity;
+  }
+  return entries[0][0];
+}
+
 export function generateEggFromBiome(biomeId: DragonElement): Egg {
   const biome = BIOMES.find(b => b.id === biomeId) || BIOMES[0];
-  
-  // Guaranteed TITAN Rarity for all nests in all biomes!
-  const chosenRarity: DragonRarity = 'tita';
+
+  const isPortalBiome =
+    biomeId === 'demonio' ||
+    biomeId === 'anjo' ||
+    biomeId === 'alienigena' ||
+    biomeId === 'floresta_encantada';
+
+  const chosenRarity: DragonRarity = isPortalBiome
+    ? pickWeightedRarity(biome.nestRarityWeights)
+    : 'tita';
   const isRoboticApex = biomeId === 'robotico';
 
   // Hatch duration: fast & exciting 25 seconds for rapid hatching
@@ -403,7 +590,11 @@ export function generateEggFromBiome(biomeId: DragonElement): Egg {
     planicie: 'Ovo Titã das Estepes Douradas',
     ancestral: 'Ovo Titã Sagrado da Vila Ancestral',
     negro: 'Ovo Titã Obscuro do Bioma Negro',
-    eletrico: 'Ovo Titã Voltaico da Tempestade Elétrica'
+    eletrico: 'Ovo Titã Voltaico da Tempestade Elétrica',
+    demonio: 'Ovo do Abismo Demoníaco (Mal Eterno/Divino)',
+    anjo: 'Ovo Seráfico Angelical (Bem Eterno/Divino)',
+    alienigena: 'Cápsula Cósmica Alienígena Croma',
+    floresta_encantada: 'Ovo Feérico da Floresta Encantada'
   };
 
   const patternMap: Record<DragonElement, Egg['design']['pattern']> = {
@@ -416,7 +607,11 @@ export function generateEggFromBiome(biomeId: DragonElement): Egg {
     planicie: 'rune-markings',
     ancestral: 'rune-markings',
     negro: 'rune-markings',
-    eletrico: 'circuit-lines'
+    eletrico: 'circuit-lines',
+    demonio: 'magma-cracks',
+    anjo: 'rune-markings',
+    alienigena: 'circuit-lines',
+    floresta_encantada: 'leaf-veins'
   };
 
   const glowColorMap: Record<DragonElement, string> = {
@@ -429,7 +624,11 @@ export function generateEggFromBiome(biomeId: DragonElement): Egg {
     planicie: '#facc15',
     ancestral: '#f59e0b',
     negro: '#c084fc',
-    eletrico: '#00f0ff'
+    eletrico: '#00f0ff',
+    demonio: '#ef4444',
+    anjo: '#fef08a',
+    alienigena: '#34d399',
+    floresta_encantada: '#f472b6'
   };
 
   return {

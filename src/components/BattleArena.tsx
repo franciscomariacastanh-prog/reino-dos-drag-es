@@ -44,6 +44,10 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     if (attacker === 'neve' && (defender === 'floresta' || defender === 'planicie')) return 1.5;
     if (attacker === 'floresta' && (defender === 'pantano' || defender === 'aquatico')) return 1.5;
     if (attacker === 'pantano' && (defender === 'aquatico' || defender === 'planicie')) return 1.5;
+    if (attacker === 'demonio' && (defender === 'anjo' || defender === 'floresta_encantada')) return 1.5;
+    if (attacker === 'anjo' && (defender === 'demonio' || defender === 'negro')) return 1.5;
+    if (attacker === 'alienigena' && (defender === 'robotico' || defender === 'eletrico')) return 1.5;
+    if (attacker === 'floresta_encantada' && (defender === 'demonio' || defender === 'pantano')) return 1.5;
     if (attacker === 'robotico') return 1.35; // Nossos dragões robóticos são os mais tecnológicos!
     return 1.0;
   };

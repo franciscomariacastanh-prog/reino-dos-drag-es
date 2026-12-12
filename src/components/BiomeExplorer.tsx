@@ -49,7 +49,12 @@ export const BiomeExplorer: React.FC<BiomeExplorerProps> = ({
     robotico: { dot: 'bg-cyan-400 shadow-[0_0_8px_#22d3ee]', text: 'text-cyan-300 font-bold', border: 'border-cyan-500/50', bg: 'bg-cyan-950/30' },
     neve: { dot: 'bg-slate-200', text: 'text-slate-100', border: 'border-slate-400/30', bg: 'bg-slate-900/30' },
     pantano: { dot: 'bg-purple-400', text: 'text-purple-400', border: 'border-purple-500/30', bg: 'bg-purple-950/20' },
-    planicie: { dot: 'bg-amber-400', text: 'text-amber-400', border: 'border-amber-500/30', bg: 'bg-amber-950/20' }
+    planicie: { dot: 'bg-amber-400', text: 'text-amber-400', border: 'border-amber-500/30', bg: 'bg-amber-950/20' },
+    eletrico: { dot: 'bg-cyan-300', text: 'text-cyan-300', border: 'border-cyan-400/30', bg: 'bg-cyan-950/20' },
+    demonio: { dot: 'bg-rose-500', text: 'text-rose-400', border: 'border-rose-500/40', bg: 'bg-rose-950/25' },
+    anjo: { dot: 'bg-amber-300', text: 'text-amber-200', border: 'border-amber-400/40', bg: 'bg-amber-950/25' },
+    alienigena: { dot: 'bg-emerald-400', text: 'text-emerald-300', border: 'border-emerald-400/40', bg: 'bg-indigo-950/30' },
+    floresta_encantada: { dot: 'bg-pink-400', text: 'text-pink-300', border: 'border-pink-400/40', bg: 'bg-fuchsia-950/25' }
   };
 
   const handleSelectBiome = (biome: Biome) => {
@@ -101,7 +106,7 @@ export const BiomeExplorer: React.FC<BiomeExplorerProps> = ({
           <div>
             <h2 className="text-xl font-light tracking-wide text-white flex items-center gap-2">
               <Compass className="w-5 h-5 text-orange-400" />
-              Expedições aos <span className="font-serif italic text-orange-400 font-normal">6 Biomas</span>
+              Expedições aos <span className="font-serif italic text-orange-400 font-normal">{BIOMES.length} Biomas</span>
             </h2>
             <p className="text-xs text-white/50">
               Explore os habitats, descubra ninhos selvagens e colete ovos raros para incubar na base.
@@ -233,79 +238,109 @@ export const BiomeExplorer: React.FC<BiomeExplorerProps> = ({
           {discoveredNest ? (
             <div className="space-y-6 animate-in fade-in zoom-in-95 duration-500">
               {/* Nest Presentation Box */}
-              <div className="bg-[#0d0d10] border border-amber-500/30 rounded-2xl p-6 backdrop-blur-md shadow-xl shadow-amber-950/20">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                  <div>
-                    <span className="text-[10px] font-mono uppercase text-amber-400 font-bold tracking-wider flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5" /> 👑 NINHO TITÃ SUPREMO ENCONTRADO!
-                    </span>
-                    <h4 className="text-lg sm:text-xl font-serif italic text-white mt-1">
-                      {selectedBiome.isBestNestBiome
-                        ? '👑 Ninho Mecha-Apex de Ovos Titãs'
-                        : `👑 Ninho Titã Ancestral do ${selectedBiome.name}`}
-                    </h4>
-                    <p className="text-xs text-amber-200/70">
-                      100% Garantido: Todos os ovos neste ninho são da lendária raridade TITÃ!
-                    </p>
-                  </div>
+              {(() => {
+                const isPortalBiome =
+                  selectedBiome.id === 'demonio' ||
+                  selectedBiome.id === 'anjo' ||
+                  selectedBiome.id === 'alienigena' ||
+                  selectedBiome.id === 'floresta_encantada';
 
-                  <div className="bg-gradient-to-r from-red-950/60 to-amber-950/60 border border-amber-500/50 text-amber-300 text-xs px-3 py-1.5 rounded-lg font-mono font-bold flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-amber-400" />
-                    👑 100% Ovos Titãs Supremos
-                  </div>
-                </div>
+                const rarityLabels: Record<string, string> = {
+                  tita: '👑 TITÃ',
+                  mitico: '🔥 MÍTICO',
+                  heroico: '⚔️ HERÓICO',
+                  exclusivo: '✨ EXCLUSIVO',
+                  lendario: '🌟 LENDÁRIO',
+                  eterno_bem: '♾️ ETERNO DO BEM',
+                  eterno_mal: '♾️ ETERNO DO MAL',
+                  divino_bem: '✨ DIVINO DO BEM',
+                  divino_mal: '🔱 DIVINO DO MAL'
+                };
 
-                {/* Eggs in the nest */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-4">
-                  {discoveredNest.eggs.map(egg => {
-                    const isCollected = collectedEggsIds.includes(egg.id);
-
-                    return (
-                      <div
-                        key={egg.id}
-                        className={`p-5 rounded-xl border flex flex-col items-center justify-between text-center transition-all ${
-                          isCollected
-                            ? 'bg-emerald-950/20 border-emerald-500/30 opacity-70'
-                            : 'bg-gradient-to-b from-amber-950/20 to-[#111114] border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.15)] hover:border-amber-400'
-                        }`}
-                      >
-                        <div className="w-full flex items-center justify-between text-[10px] font-mono mb-2">
-                          <span className="bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 text-white font-bold text-[9px] uppercase px-2 py-0.5 rounded border border-amber-300 shadow">
-                            👑 TITÃ
-                          </span>
-                          {egg.isRoboticApex && (
-                            <span className="text-cyan-400 font-bold uppercase">Apex Tech</span>
-                          )}
-                        </div>
-
-                        <div className="my-3">
-                          <EggAvatar egg={egg} size="md" />
-                        </div>
-
-                        <div className="w-full mb-3">
-                          <div className="font-bold text-sm text-white truncate">{egg.name}</div>
-                          <div className="text-[11px] text-amber-200/60 mt-0.5 font-mono">
-                            Tempo de choca: {egg.hatchDurationSeconds}s • Eclode Dragão Titã
-                          </div>
-                        </div>
-
-                        {isCollected ? (
-                          <div className="w-full py-2 bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-1">
-                            <Check className="w-4 h-4" /> Coletado para a Base
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => handleCollect(egg)}
-                            className="w-full py-2.5 bg-gradient-to-r from-amber-500 via-orange-600 to-red-600 hover:from-amber-400 hover:to-orange-500 text-white font-mono font-bold text-xs uppercase tracking-wider rounded-lg shadow-lg shadow-orange-950/50 transition-all active:scale-95 flex items-center justify-center gap-1.5"
-                          >
-                            <span>👑 Coletar Ovo Titã</span>
-                          </button>
-                        )}
+                return (
+                  <div className="bg-[#0d0d10] border border-amber-500/30 rounded-2xl p-6 backdrop-blur-md shadow-xl shadow-amber-950/20">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                      <div>
+                        <span className="text-[10px] font-mono uppercase text-amber-400 font-bold tracking-wider flex items-center gap-1.5">
+                          <Sparkles className="w-3.5 h-3.5" /> {isPortalBiome ? '🌌 NINHO ASTRAL DESCOBERTO!' : '👑 NINHO TITÃ SUPREMO ENCONTRADO!'}
+                        </span>
+                        <h4 className="text-lg sm:text-xl font-serif italic text-white mt-1">
+                          {selectedBiome.isBestNestBiome
+                            ? '👑 Ninho Mecha-Apex de Ovos Titãs'
+                            : isPortalBiome
+                            ? `🌌 Ninho Astral do ${selectedBiome.name}`
+                            : `👑 Ninho Titã Ancestral do ${selectedBiome.name}`}
+                        </h4>
+                        <p className="text-xs text-amber-200/70">
+                          {isPortalBiome
+                            ? '90% de chance de eclodir Míticos, Heróicos, Eternos do Bem/Mal, Divinos do Bem/Mal e Dragões Croma!'
+                            : '100% Garantido: Todos os ovos neste ninho são da lendária raridade TITÃ!'}
+                        </p>
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
+
+                      <div className="bg-gradient-to-r from-red-950/60 to-amber-950/60 border border-amber-500/50 text-amber-300 text-xs px-3 py-1.5 rounded-lg font-mono font-bold flex items-center gap-1.5">
+                        <Sparkles className="w-4 h-4 text-amber-400" />
+                        {isPortalBiome ? '🌈 90% Elite & Croma' : '👑 100% Ovos Titãs Supremos'}
+                      </div>
+                    </div>
+
+                    {/* Eggs in the nest */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-4">
+                      {discoveredNest.eggs.map(egg => {
+                        const isCollected = collectedEggsIds.includes(egg.id);
+                        const rarityTag = rarityLabels[egg.rarity] || `★ ${egg.rarity.toUpperCase()}`;
+
+                        return (
+                          <div
+                            key={egg.id}
+                            className={`p-5 rounded-xl border flex flex-col items-center justify-between text-center transition-all ${
+                              isCollected
+                                ? 'bg-emerald-950/20 border-emerald-500/30 opacity-70'
+                                : 'bg-gradient-to-b from-amber-950/20 to-[#111114] border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.15)] hover:border-amber-400'
+                            }`}
+                          >
+                            <div className="w-full flex items-center justify-between text-[10px] font-mono mb-2">
+                              <span className="bg-gradient-to-r from-purple-600 via-orange-500 to-amber-500 text-white font-bold text-[9px] uppercase px-2 py-0.5 rounded border border-amber-300 shadow">
+                                {rarityTag}
+                              </span>
+                              {egg.isRoboticApex && (
+                                <span className="text-cyan-400 font-bold uppercase">Apex Tech</span>
+                              )}
+                              {isPortalBiome && !egg.isRoboticApex && (
+                                <span className="text-pink-300 font-bold uppercase">🌈 Croma 90%</span>
+                              )}
+                            </div>
+
+                            <div className="my-3">
+                              <EggAvatar egg={egg} size="md" />
+                            </div>
+
+                            <div className="w-full mb-3">
+                              <div className="font-bold text-sm text-white truncate">{egg.name}</div>
+                              <div className="text-[11px] text-amber-200/60 mt-0.5 font-mono">
+                                Tempo de choca: {egg.hatchDurationSeconds}s • Raridade {egg.rarity.replace('_', ' ').toUpperCase()}
+                              </div>
+                            </div>
+
+                            {isCollected ? (
+                              <div className="w-full py-2 bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-1">
+                                <Check className="w-4 h-4" /> Coletado para a Base
+                              </div>
+                            ) : (
+                              <button
+                                onClick={() => handleCollect(egg)}
+                                className="w-full py-2.5 bg-gradient-to-r from-amber-500 via-orange-600 to-red-600 hover:from-amber-400 hover:to-orange-500 text-white font-mono font-bold text-xs uppercase tracking-wider rounded-lg shadow-lg shadow-orange-950/50 transition-all active:scale-95 flex items-center justify-center gap-1.5"
+                              >
+                                <span>{isPortalBiome ? '🌌 Coletar Ovo Astral' : '👑 Coletar Ovo Titã'}</span>
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Wild Guardian of the Biome Encounter */}
               {discoveredNest.guardian && (

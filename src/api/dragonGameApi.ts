@@ -214,6 +214,48 @@ export class DragonGameApi {
         color: '#00f0ff',
         glowColor: '#facc15',
         ready: true
+      },
+      // Ninhos da Ilha Astral dos 4 Biomas (Demónio, Anjo, Alienígena, Floresta Encantada)
+      {
+        id: 'nest-portal-demonio',
+        biomeId: 'demonio',
+        biomeName: 'Bioma Demónio (Eterno & Divino do Mal)',
+        position: [-3310, 147, 3120],
+        eggRarity: 'divino_mal',
+        color: '#ef4444',
+        glowColor: '#dc2626',
+        ready: true
+      },
+      {
+        id: 'nest-portal-anjo',
+        biomeId: 'anjo',
+        biomeName: 'Bioma Anjo (Eterno & Divino do Bem)',
+        position: [-3090, 147, 3120],
+        eggRarity: 'divino_bem',
+        color: '#fbbf24',
+        glowColor: '#fef08a',
+        ready: true
+      },
+      {
+        id: 'nest-portal-alienigena',
+        biomeId: 'alienigena',
+        biomeName: 'Bioma Alienígena (Exclusivo & Croma)',
+        position: [-3310, 147, 3280],
+        eggRarity: 'exclusivo',
+        isBestNest: true,
+        color: '#34d399',
+        glowColor: '#a855f7',
+        ready: true
+      },
+      {
+        id: 'nest-portal-floresta-encantada',
+        biomeId: 'floresta_encantada',
+        biomeName: 'Floresta Encantada (Croma & Heróico)',
+        position: [-3090, 147, 3280],
+        eggRarity: 'heroico',
+        color: '#f472b6',
+        glowColor: '#6ee7b7',
+        ready: true
       }
     ];
   }
@@ -227,9 +269,19 @@ export class DragonGameApi {
       return generateSecretIslandEgg(nest.biomeId);
     }
 
+    const isPortalBiome =
+      nest.biomeId === 'demonio' ||
+      nest.biomeId === 'anjo' ||
+      nest.biomeId === 'alienigena' ||
+      nest.biomeId === 'floresta_encantada';
+
     const egg = generateEggFromBiome(nest.biomeId);
-    egg.rarity = 'tita';
-    egg.name = `OVO TITÃ SUPREMO: ${nest.biomeName.toUpperCase()}`;
+    if (!isPortalBiome) {
+      egg.rarity = 'tita';
+      egg.name = `OVO TITÃ SUPREMO: ${nest.biomeName.toUpperCase()}`;
+    } else {
+      egg.name = `OVO ${egg.rarity.replace('_', ' ').toUpperCase()}: ${nest.biomeName.toUpperCase()}`;
+    }
     egg.hatchDurationSeconds = 25;
     egg.timeRemaining = 25;
     egg.design.glowColor = nest.glowColor;

@@ -8,7 +8,11 @@ export type DragonElement =
   | 'planicie'
   | 'ancestral'
   | 'negro'
-  | 'eletrico';
+  | 'eletrico'
+  | 'demonio'
+  | 'anjo'
+  | 'alienigena'
+  | 'floresta_encantada';
 
 export type DragonRarity = 
   | 'comum' 
@@ -16,6 +20,12 @@ export type DragonRarity =
   | 'epico' 
   | 'lendario' 
   | 'mitico' 
+  | 'heroico'
+  | 'exclusivo'
+  | 'eterno_bem'
+  | 'eterno_mal'
+  | 'divino_bem'
+  | 'divino_mal'
   | 'tita';
 
 export type ArmorSlot = 'elmo' | 'peitoral' | 'asas' | 'garras';
@@ -59,7 +69,12 @@ export type DragonSkinStyle =
   | 'celestial-lightning-plasma'
   | 'void-shadow-umbral'
   | 'emerald-forest-wyrm'
-  | 'toxic-swamp-hydra';
+  | 'toxic-swamp-hydra'
+  | 'chroma-prismatic-shift'
+  | 'demon-abyss-hellfire'
+  | 'angel-seraphic-radiance'
+  | 'alien-xeno-nebula'
+  | 'enchanted-forest-fey';
 
 export interface DragonVisual {
   primaryColor: string;
@@ -69,6 +84,7 @@ export interface DragonVisual {
   wingStyle: 'draconic-fire' | 'mecha-jets' | 'feathered' | 'fin-wings' | 'crystalline' | 'leather';
   auraType: 'flames' | 'plasma' | 'spores' | 'blizzard' | 'tides' | 'wind' | 'toxic';
   skinStyle?: DragonSkinStyle;
+  isChroma?: boolean;
 }
 
 export interface Dragon {
@@ -87,6 +103,8 @@ export interface Dragon {
   def: number;
   spd: number;
   isTitanPermanent?: boolean; // O Dragão de Magma Titã permanente inicial
+  isChroma?: boolean; // Dragão Croma que muda de cor dinamicamente
+  alignment?: 'bem' | 'mal' | 'neutro'; // Para Eternos e Divinos do Bem e do Mal
   equippedArmor: Partial<Record<ArmorSlot, Armor>>;
   skills: DragonSkill[];
   visual: DragonVisual;
@@ -126,7 +144,7 @@ export interface Biome {
   textColor: string;
   borderColor: string;
   enemies: WildGuardian[];
-  nestRarityWeights: Record<DragonRarity, number>;
+  nestRarityWeights: Partial<Record<DragonRarity, number>>;
 }
 
 export interface WildGuardian {

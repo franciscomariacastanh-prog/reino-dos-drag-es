@@ -105,7 +105,12 @@ export const DragonManager: React.FC<DragonManagerProps> = ({
                       <span className="font-medium text-sm text-white truncate max-w-[130px]">
                         {dragon.name.split(',')[0]}
                       </span>
-                      {dragon.isTitanPermanent && (
+                      {dragon.isChroma && (
+                        <span className="bg-gradient-to-r from-pink-500 via-cyan-400 to-amber-400 text-slate-950 text-[9px] font-mono font-bold px-1 rounded uppercase">
+                          Croma
+                        </span>
+                      )}
+                      {dragon.isTitanPermanent && !dragon.isChroma && (
                         <span className="bg-red-600/80 text-white text-[9px] font-mono font-bold px-1 rounded uppercase">
                           Titã
                         </span>
@@ -142,9 +147,14 @@ export const DragonManager: React.FC<DragonManagerProps> = ({
                 <span className="bg-white/5 border border-white/10 text-white/70 text-xs px-2.5 py-0.5 rounded-full font-mono uppercase">
                   Raridade: <strong className="text-white">{selectedDragon.rarity}</strong>
                 </span>
+                {selectedDragon.isChroma && (
+                  <span className="bg-gradient-to-r from-pink-500 via-cyan-400 to-amber-400 text-slate-950 text-xs px-2.5 py-0.5 rounded-full font-mono font-bold uppercase tracking-wider flex items-center gap-1">
+                    🌈 Croma Mutante
+                  </span>
+                )}
                 {selectedDragon.isTitanPermanent && (
                   <span className="bg-gradient-to-r from-red-600 to-orange-600 text-white text-xs px-2.5 py-0.5 rounded-full font-mono font-bold uppercase tracking-wider flex items-center gap-1">
-                    <Flame className="w-3.5 h-3.5" /> Titã Permanente Inicial
+                    <Flame className="w-3.5 h-3.5" /> Titã Permanente
                   </span>
                 )}
               </div>

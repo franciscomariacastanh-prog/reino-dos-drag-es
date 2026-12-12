@@ -167,10 +167,10 @@ export const CreatorPanelModal: React.FC<CreatorPanelModalProps> = ({
                 </div>
                 <div>
                   <div className="text-sm font-bold text-white group-hover:text-amber-300">
-                    Desbloquear Dragões Deuses
+                    Desbloquear Dragões Deuses, Croma & Divinos
                   </div>
                   <div className="text-xs text-white/50 mt-1">
-                    Adiciona 4 Dragões Titãs Nível 100 com armaduras completas ao teu esquadrão.
+                    Adiciona Titãs, Dragões Croma (mudam de cor), Exclusivos, Heróicos, Eternos e Divinos do Bem/Mal e Alienígenas Nível 100.
                   </div>
                 </div>
               </button>

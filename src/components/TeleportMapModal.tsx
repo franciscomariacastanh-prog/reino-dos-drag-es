@@ -43,6 +43,94 @@ export const TELEPORT_DESTINATIONS: TeleportDestination[] = [
     color: '#eab308'
   },
   {
+    id: 'dest_portal_hall',
+    name: '🌀 Sala de Portais (Coleta & 4 Biomas)',
+    region: 'centro',
+    biome: 'ancestral',
+    x: -44,
+    z: 36,
+    description: 'Sala central com 3 portais: Portal dos Diamantes, Portal das Moedas e Portal da Ilha dos 4 Biomas.',
+    icon: '🌀',
+    color: '#a78bfa'
+  },
+  {
+    id: 'dest_diamonds_realm',
+    name: '💎 Portal 1: Vale Cristalino dos Diamantes',
+    region: 'fronteira',
+    biome: 'neve',
+    x: -3200,
+    z: -3242,
+    description: 'Reino exclusivo de coleta de Diamantes (💎). Passe pelos cristais giratórios para coletar!',
+    icon: '💎',
+    color: '#06b6d4'
+  },
+  {
+    id: 'dest_coins_realm',
+    name: '🪙 Portal 2: Cidadela Dourada das Moedas',
+    region: 'fronteira',
+    biome: 'planicie',
+    x: 3600,
+    z: -2842,
+    description: 'Reino exclusivo de coleta de Moedas de Ouro (🪙). Portal separado do de Diamantes!',
+    icon: '🪙',
+    color: '#eab308'
+  },
+  {
+    id: 'dest_four_biomes_island',
+    name: '🌌 Portal 3: Ilha Astral dos 4 Biomas',
+    region: 'fronteira',
+    biome: 'alienigena',
+    x: -3200,
+    z: 3228,
+    description: 'Ilha mística com Demónio, Anjo, Alienígena e Floresta Encantada + Dragões Croma, Exclusivos, Heróicos, Eternos e Divinos.',
+    icon: '🌌',
+    color: '#c084fc'
+  },
+  {
+    id: 'dest_biome_demonio',
+    name: '🔥 Bioma Demónio (Ilha dos 4 Biomas)',
+    region: 'fronteira',
+    biome: 'demonio',
+    x: -3310,
+    z: 3120,
+    description: 'Abismo carmesim onde habitam Eternos do Mal, Divinos do Mal, Heróicos e Ninho Demoníaco.',
+    icon: '😈',
+    color: '#ef4444'
+  },
+  {
+    id: 'dest_biome_anjo',
+    name: '👼 Bioma Anjo (Ilha dos 4 Biomas)',
+    region: 'fronteira',
+    biome: 'anjo',
+    x: -3090,
+    z: 3120,
+    description: 'Santuário celestial com Eternos do Bem, Divinos do Bem, Heróicos e Croma Angelical.',
+    icon: '👼',
+    color: '#fbbf24'
+  },
+  {
+    id: 'dest_biome_alienigena',
+    name: '🛸 Bioma Alienígena (Ilha dos 4 Biomas)',
+    region: 'fronteira',
+    biome: 'alienigena',
+    x: -3310,
+    z: 3280,
+    description: 'Cratera extraterrestre néon com Dragões Croma que mudam de cor e Alienígenas Exclusivos.',
+    icon: '🛸',
+    color: '#34d399'
+  },
+  {
+    id: 'dest_biome_floresta_encantada',
+    name: '🧚 Floresta Encantada (Ilha dos 4 Biomas)',
+    region: 'fronteira',
+    biome: 'floresta_encantada',
+    x: -3090,
+    z: 3280,
+    description: 'Bosque mágico brilhante com Fadas Dracônicas Exclusivas, Croma e Heróicos.',
+    icon: '🧚',
+    color: '#f472b6'
+  },
+  {
     id: 'dest_volcano_inner',
     name: 'Cordilheira Vulcânica de Magma',
     region: 'biomas_centrais',
@@ -309,11 +397,11 @@ export const TeleportMapModal: React.FC<TeleportMapModalProps> = ({
         {/* Filter Tabs */}
         <div className="flex flex-wrap gap-2 py-3 border-b border-white/5 shrink-0">
           {[
-            { id: 'todos', label: 'Todos os Setores (16)' },
-            { id: 'centro', label: '🏛️ Santuário Prime' },
+            { id: 'todos', label: `Todos os Setores (${TELEPORT_DESTINATIONS.length})` },
+            { id: 'centro', label: '🏛️ Santuário & Portais' },
             { id: 'biomas_centrais', label: '🧭 Biomas Centrais' },
             { id: 'continentes_externos', label: '🌌 Continentes Externos' },
-            { id: 'fronteira', label: '🛡️ Fronteira da Barreira' }
+            { id: 'fronteira', label: '🌀 Reinos & Biomas Portais' }
           ].map(tab => (
             <button
               key={tab.id}

@@ -1122,6 +1122,201 @@ export function createRealisticDragonSkinPBR(
         }
       }
     }
+  } else if (skinStyle === 'chroma-prismatic-shift') {
+    // Iridescent Prismatic Scales shifting across rainbow spectrum
+    const scaleSize = 22;
+    const cols = Math.ceil(size / scaleSize);
+    const rows = Math.ceil(size / scaleSize);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const cx = x * scaleSize + (y % 2) * (scaleSize * 0.5);
+        const cy = y * scaleSize;
+        const hue = ((x * 24 + y * 18) % 360);
+        const grad = colCtx.createRadialGradient(cx + 5, cy + 5, 1, cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.7);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.35, `hsl(${hue}, 95%, 65%)`);
+        grad.addColorStop(0.85, `hsl(${(hue + 55) % 360}, 85%, 38%)`);
+        grad.addColorStop(1, '#1e1b4b');
+
+        colCtx.beginPath();
+        colCtx.ellipse(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.5, scaleSize * 0.6, 0, 0, Math.PI * 2);
+        colCtx.fillStyle = grad;
+        colCtx.fill();
+
+        bumpCtx.beginPath();
+        bumpCtx.ellipse(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.5, scaleSize * 0.6, 0, 0, Math.PI * 2);
+        bumpCtx.fillStyle = '#f2f2f2';
+        bumpCtx.fill();
+
+        roughCtx.beginPath();
+        roughCtx.ellipse(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.5, scaleSize * 0.6, 0, 0, Math.PI * 2);
+        roughCtx.fillStyle = '#242424';
+        roughCtx.fill();
+
+        if ((x + y) % 2 === 0) {
+          emCtx.beginPath();
+          emCtx.arc(cx + scaleSize * 0.5, cy + scaleSize * 0.5, 3, 0, Math.PI * 2);
+          emCtx.fillStyle = `hsl(${(hue + 120) % 360}, 100%, 70%)`;
+          emCtx.fill();
+        }
+      }
+    }
+  } else if (skinStyle === 'demon-abyss-hellfire') {
+    // Abyssal Hellfire Black Plates with Glowing Crimson Rune Cracks
+    const scaleSize = 24;
+    const cols = Math.ceil(size / scaleSize);
+    const rows = Math.ceil(size / scaleSize);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const cx = x * scaleSize + (y % 2) * (scaleSize * 0.5);
+        const cy = y * scaleSize;
+        const grad = colCtx.createRadialGradient(cx + 6, cy + 5, 2, cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.72);
+        grad.addColorStop(0, '#3f1116');
+        grad.addColorStop(0.55, '#190509');
+        grad.addColorStop(1, '#070103');
+
+        colCtx.beginPath();
+        colCtx.moveTo(cx + scaleSize * 0.5, cy + 1);
+        colCtx.lineTo(cx + scaleSize - 2, cy + scaleSize * 0.5);
+        colCtx.lineTo(cx + scaleSize * 0.5, cy + scaleSize - 1);
+        colCtx.lineTo(cx + 2, cy + scaleSize * 0.5);
+        colCtx.closePath();
+        colCtx.fillStyle = grad;
+        colCtx.fill();
+        colCtx.strokeStyle = 'rgba(239, 68, 68, 0.7)';
+        colCtx.lineWidth = 1.4;
+        colCtx.stroke();
+
+        bumpCtx.beginPath();
+        bumpCtx.arc(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.42, 0, Math.PI * 2);
+        bumpCtx.fillStyle = '#efefef';
+        bumpCtx.fill();
+
+        roughCtx.beginPath();
+        roughCtx.arc(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.42, 0, Math.PI * 2);
+        roughCtx.fillStyle = '#555555';
+        roughCtx.fill();
+
+        emCtx.strokeStyle = `rgb(${er}, ${eg}, ${eb})`;
+        emCtx.lineWidth = 1.6;
+        emCtx.strokeRect(cx + 4, cy + 4, scaleSize - 8, scaleSize - 8);
+      }
+    }
+  } else if (skinStyle === 'angel-seraphic-radiance') {
+    // Alabaster Celestial Feather-Scutes with Golden Halo Etchings
+    const scaleSize = 22;
+    const cols = Math.ceil(size / scaleSize);
+    const rows = Math.ceil(size / scaleSize);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const cx = x * scaleSize + (y % 2) * (scaleSize * 0.5);
+        const cy = y * scaleSize;
+        const grad = colCtx.createLinearGradient(cx, cy, cx, cy + scaleSize);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.6, '#e2e8f0');
+        grad.addColorStop(1, '#fbbf24');
+
+        colCtx.beginPath();
+        colCtx.ellipse(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.45, scaleSize * 0.58, 0, 0, Math.PI * 2);
+        colCtx.fillStyle = grad;
+        colCtx.fill();
+        colCtx.strokeStyle = '#fde68a';
+        colCtx.lineWidth = 1.2;
+        colCtx.stroke();
+
+        bumpCtx.beginPath();
+        bumpCtx.ellipse(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.45, scaleSize * 0.58, 0, 0, Math.PI * 2);
+        bumpCtx.fillStyle = '#f5f5f5';
+        bumpCtx.fill();
+
+        roughCtx.beginPath();
+        roughCtx.ellipse(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.45, scaleSize * 0.58, 0, 0, Math.PI * 2);
+        roughCtx.fillStyle = '#303030';
+        roughCtx.fill();
+
+        if ((x + y) % 3 === 0) {
+          emCtx.beginPath();
+          emCtx.arc(cx + scaleSize * 0.5, cy + scaleSize * 0.5, 3.2, 0, Math.PI * 2);
+          emCtx.fillStyle = '#fef08a';
+          emCtx.fill();
+        }
+      }
+    }
+  } else if (skinStyle === 'alien-xeno-nebula') {
+    // Alien Bio-Hex Carapace with Neon Green Plasma Cells
+    const scaleSize = 24;
+    const cols = Math.ceil(size / scaleSize);
+    const rows = Math.ceil(size / scaleSize);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const cx = x * scaleSize + (y % 2) * (scaleSize * 0.5);
+        const cy = y * scaleSize;
+        const grad = colCtx.createRadialGradient(cx + scaleSize * 0.5, cy + scaleSize * 0.5, 2, cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.65);
+        grad.addColorStop(0, '#34d399');
+        grad.addColorStop(0.35, '#1e1b4b');
+        grad.addColorStop(1, '#090514');
+
+        colCtx.beginPath();
+        colCtx.arc(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.46, 0, Math.PI * 2);
+        colCtx.fillStyle = grad;
+        colCtx.fill();
+
+        bumpCtx.beginPath();
+        bumpCtx.arc(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.46, 0, Math.PI * 2);
+        bumpCtx.fillStyle = '#ececec';
+        bumpCtx.fill();
+
+        roughCtx.beginPath();
+        roughCtx.arc(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.46, 0, Math.PI * 2);
+        roughCtx.fillStyle = '#2d2d2d';
+        roughCtx.fill();
+
+        if ((x * 2 + y) % 3 === 0) {
+          emCtx.beginPath();
+          emCtx.arc(cx + scaleSize * 0.5, cy + scaleSize * 0.5, 3.6, 0, Math.PI * 2);
+          emCtx.fillStyle = '#34d399';
+          emCtx.fill();
+        }
+      }
+    }
+  } else if (skinStyle === 'enchanted-forest-fey') {
+    // Enchanted Emerald Leaf-Scales with Fairy Bioluminescent Pollen
+    const scaleSize = 20;
+    const cols = Math.ceil(size / scaleSize);
+    const rows = Math.ceil(size / scaleSize);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const cx = x * scaleSize + (y % 2) * (scaleSize * 0.5);
+        const cy = y * scaleSize;
+        const grad = colCtx.createRadialGradient(cx + 5, cy + 5, 1, cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.65);
+        grad.addColorStop(0, '#a7f3d0');
+        grad.addColorStop(0.45, '#059669');
+        grad.addColorStop(0.85, '#064e3b');
+        grad.addColorStop(1, '#022c22');
+
+        colCtx.beginPath();
+        colCtx.ellipse(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.45, scaleSize * 0.58, 0, 0, Math.PI * 2);
+        colCtx.fillStyle = grad;
+        colCtx.fill();
+
+        bumpCtx.beginPath();
+        bumpCtx.ellipse(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.45, scaleSize * 0.58, 0, 0, Math.PI * 2);
+        bumpCtx.fillStyle = '#e6e6e6';
+        bumpCtx.fill();
+
+        roughCtx.beginPath();
+        roughCtx.ellipse(cx + scaleSize * 0.5, cy + scaleSize * 0.5, scaleSize * 0.45, scaleSize * 0.58, 0, 0, Math.PI * 2);
+        roughCtx.fillStyle = '#3a3a3a';
+        roughCtx.fill();
+
+        if ((x + y * 3) % 4 === 0) {
+          emCtx.beginPath();
+          emCtx.arc(cx + scaleSize * 0.5, cy + scaleSize * 0.5, 2.8, 0, Math.PI * 2);
+          emCtx.fillStyle = (x + y) % 2 === 0 ? '#f472b6' : '#6ee7b7';
+          emCtx.fill();
+        }
+      }
+    }
   } else {
     // Hyper-Realistic Drake Scales (Sculpted Multi-Faceted Keratin Scutes with Keel & Striations)
     const scaleSize = 22;
@@ -1370,6 +1565,22 @@ export function createRealisticWingMembraneTexture(
         ly += size / 5;
         ctx.lineTo(lx, ly);
       }
+      ctx.stroke();
+    }
+  } else if (skinStyle === 'chroma-prismatic-shift') {
+    const rainbow = ctx.createLinearGradient(0, 0, size, size);
+    rainbow.addColorStop(0, 'rgba(244, 114, 182, 0.45)');
+    rainbow.addColorStop(0.33, 'rgba(56, 189, 248, 0.45)');
+    rainbow.addColorStop(0.66, 'rgba(52, 211, 153, 0.45)');
+    rainbow.addColorStop(1, 'rgba(250, 204, 21, 0.45)');
+    ctx.fillStyle = rainbow;
+    ctx.fillRect(0, 0, size, size);
+  } else if (skinStyle === 'alien-xeno-nebula') {
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 12; i++) {
+      ctx.beginPath();
+      ctx.arc(Math.random() * size, Math.random() * size, 16 + Math.random() * 28, 0, Math.PI * 2);
       ctx.stroke();
     }
   }

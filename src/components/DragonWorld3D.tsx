@@ -32,7 +32,10 @@ import {
   Crown,
   Users,
   MessageSquare,
-  Palette
+  Palette,
+  Gamepad2,
+  Tablet,
+  Monitor
 } from 'lucide-react';
 import {
   RiderCustomizationOptions,
@@ -45,11 +48,26 @@ import { DEFAULT_RIDER_CUSTOMIZATION } from '../data/riderOutfits';
 import { ClothesShopModal } from './ClothesShopModal';
 import { TeleportMapModal } from './TeleportMapModal';
 import { MultiplayerChatHUD } from './MultiplayerChatHUD';
+import { MultiplayerHubModal } from './MultiplayerHubModal';
+import { VirtualTouchControls } from './VirtualTouchControls';
 import { DragonSkinModal } from './DragonSkinModal';
 import { getDefaultSkinForElement } from '../data/dragonSkins';
 import { useMultiplayer } from '../utils/useMultiplayer';
+import { useGamepadInput } from '../utils/useGamepadInput';
 import { buildSnowMountainSecretPortal, buildSecretIslandRealm } from '../utils/secretIslandBuilder';
 import { SECRET_ISLAND_CONFIG, getAllSecretIslandEggs } from '../data/secretIslandData';
+import {
+  PORTAL_HALL_CENTER,
+  PORTAL_ZONES
+} from '../data/portalRealmsData';
+import {
+  buildPortalHall3D,
+  buildDiamondCollectionRealm,
+  buildCoinCollectionRealm,
+  buildFourBiomesIslandRealm,
+  CollectibleItem3D,
+  AnimatedPortalObject
+} from '../utils/portalRealmsBuilder';
 
 function createPlayerNameTagSprite(username: string, isCreator: boolean, dragonName: string): THREE.Sprite {
   const canvas = document.createElement('canvas');
@@ -321,6 +339,30 @@ export const getMountainElevation = (x: number, z: number): number => {
     return 126 - ISLAND_SURFACE_Y;
   }
 
+  // K. Sala de Portais no Santuário (x: -44, z: 24) - planalto plano para os 3 portais
+  const dPortalHall = Math.hypot(x - PORTAL_HALL_CENTER[0], z - PORTAL_HALL_CENTER[2]);
+  if (dPortalHall < 32) {
+    return 0.7;
+  }
+
+  // L. Vale Cristalino dos Diamantes (x: -3200, z: -3200, altitude 135m)
+  const dDiamondRealm = Math.hypot(x + 3200, z + 3200);
+  if (dDiamondRealm < 130) {
+    return 135 - ISLAND_SURFACE_Y;
+  }
+
+  // M. Cidadela Dourada das Moedas (x: 3600, z: -2800, altitude 135m)
+  const dCoinRealm = Math.hypot(x - 3600, z + 2800);
+  if (dCoinRealm < 130) {
+    return 135 - ISLAND_SURFACE_Y;
+  }
+
+  // N. Ilha Astral dos 4 Biomas (Demónio, Anjo, Alienígena, Floresta Encantada) (x: -3200, z: 3200, altitude 145m)
+  const dFourBiomes = Math.hypot(x + 3200, z - 3200);
+  if (dFourBiomes < 275) {
+    return 145 - ISLAND_SURFACE_Y;
+  }
+
   return Math.max(0, totalElevation);
 };
 
@@ -347,7 +389,15 @@ export const WORLD_ISLAND_SECTORS: WorldIslandInfo[] = [
   { id: 'secret-ancestral', name: 'Vila Ancestral Sagrada (Ilha Secreta)', biomeId: 'ancestral', x: 2515, y: 0, z: 2570, radius: 110, surfaceY: 126 },
   { id: 'secret-negro', name: 'Bioma Negro do Abismo (Ilha Secreta)', biomeId: 'negro', x: 2685, y: 0, z: 2630, radius: 110, surfaceY: 126 },
   { id: 'secret-eletrico', name: 'Bioma Elétrico da Tempestade (Ilha Secreta)', biomeId: 'eletrico', x: 2600, y: 0, z: 2725, radius: 110, surfaceY: 126 },
-  { id: 'secret-island-core', name: 'Ilha Secreta Perdida', biomeId: 'ancestral', x: 2600, y: 0, z: 2600, radius: 240, surfaceY: 126 }
+  { id: 'secret-island-core', name: 'Ilha Secreta Perdida', biomeId: 'ancestral', x: 2600, y: 0, z: 2600, radius: 240, surfaceY: 126 },
+  // Sala de Portais & Reinos dos Portais (Diamantes, Moedas, Ilha dos 4 Biomas)
+  { id: 'portal-hall', name: 'Sala de Portais (Santuário)', biomeId: 'ancestral', x: -44, y: 0, z: 24, radius: 32, surfaceY: 3.2 },
+  { id: 'diamond-realm', name: 'Vale Cristalino dos Diamantes', biomeId: 'aquatico', x: -3200, y: 0, z: -3200, radius: 130, surfaceY: 135 },
+  { id: 'coin-realm', name: 'Cidadela Dourada das Moedas', biomeId: 'planicie', x: 3600, y: 0, z: -2800, radius: 130, surfaceY: 135 },
+  { id: 'portal-demonio', name: 'Bioma Demónio (Ilha dos 4 Biomas)', biomeId: 'demonio', x: -3310, y: 0, z: 3120, radius: 95, surfaceY: 145 },
+  { id: 'portal-anjo', name: 'Bioma Anjo (Ilha dos 4 Biomas)', biomeId: 'anjo', x: -3090, y: 0, z: 3120, radius: 95, surfaceY: 145 },
+  { id: 'portal-alienigena', name: 'Bioma Alienígena (Ilha dos 4 Biomas)', biomeId: 'alienigena', x: -3310, y: 0, z: 3280, radius: 95, surfaceY: 145 },
+  { id: 'portal-floresta-encantada', name: 'Floresta Encantada (Ilha dos 4 Biomas)', biomeId: 'floresta_encantada', x: -3090, y: 0, z: 3280, radius: 95, surfaceY: 145 }
 ];
 
 export const WORLD_ISLANDS = WORLD_ISLAND_SECTORS;
@@ -390,6 +440,10 @@ interface DragonWorld3DProps {
   onOpenCreatorPanel?: () => void;
   multiplayer?: any;
   onUpdateDragonSkin?: (dragonId: string, skinStyle: DragonSkinStyle, customColors?: { primary: string; secondary: string; emissive: string }) => void;
+  diamonds?: number;
+  coins?: number;
+  onCollectDiamonds?: (amount: number) => void;
+  onCollectCoins?: (amount: number) => void;
 }
 
 export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
@@ -407,10 +461,18 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
   isCreatorMode = false,
   onOpenCreatorPanel,
   multiplayer,
-  onUpdateDragonSkin
+  onUpdateDragonSkin,
+  diamonds = 0,
+  coins = 0,
+  onCollectDiamonds,
+  onCollectCoins
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const onCollectDiamondsRef = useRef(onCollectDiamonds);
+  onCollectDiamondsRef.current = onCollectDiamonds;
+  const onCollectCoinsRef = useRef(onCollectCoins);
+  onCollectCoinsRef.current = onCollectCoins;
 
   // Flight & Movement HUD states
   const [isFlying, setIsFlying] = useState<boolean>(false);
@@ -447,6 +509,20 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
   const [isRoaring, setIsRoaring] = useState<boolean>(false);
   const [currentBiomeName, setCurrentBiomeName] = useState<string>('Santuário Central');
   const currentBiomeNameRef = useRef<string>('Santuário Central');
+
+  // Cross-Platform Input & Multiplayer Hub States (Tablet, Nintendo Switch, PC)
+  const [platformMode, setPlatformMode] = useState<'auto' | 'computer' | 'tablet' | 'nintendo'>('auto');
+  const [showPlatformSelector, setShowPlatformSelector] = useState<boolean>(false);
+  const [showMultiplayerHub, setShowMultiplayerHub] = useState<boolean>(false);
+  const [isTouchDevice] = useState<boolean>(() => {
+    return typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+  });
+  const { gamepadState, pollGamepad, vibrate } = useGamepadInput();
+
+  // Active input layout
+  const isTabletActive = platformMode === 'tablet' || (platformMode === 'auto' && isTouchDevice && !gamepadState.connected);
+  const isNintendoActive = platformMode === 'nintendo' || (platformMode === 'auto' && gamepadState.connected);
+  const isComputerActive = platformMode === 'computer' || (platformMode === 'auto' && !isTouchDevice && !gamepadState.connected);
 
   // Rider Wardrobe / Free Clothing Customization State
   const [customizationState, setCustomizationState] = useState<RiderCustomizationState>(() => {
@@ -551,6 +627,10 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
     touchBoosting: false,
     touchAttacking: false,
     touchRoaring: false,
+    gpXHeld: false,
+    gpAHeld: false,
+    gpPlusHeld: false,
+    gpMinusHeld: false,
     isMouseDown: false,
     mouseLastX: 0,
     mouseLastY: 0,
@@ -644,6 +724,30 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
         name: 'Hidra Venenosa do Pântano',
         biomeId: 'pantano' as DragonElement,
         position: [-510, 36.0, 460] as [number, number, number]
+      },
+      {
+        id: 'wild-demon-lord',
+        name: 'Belial, Divino do Mal',
+        biomeId: 'demonio' as DragonElement,
+        position: [-3310, 146.5, 3120] as [number, number, number]
+      },
+      {
+        id: 'wild-angel-seraph',
+        name: 'Aurelion, Divino do Bem',
+        biomeId: 'anjo' as DragonElement,
+        position: [-3090, 146.5, 3120] as [number, number, number]
+      },
+      {
+        id: 'wild-alien-xeno',
+        name: 'Xenodraco Soberano Z-9',
+        biomeId: 'alienigena' as DragonElement,
+        position: [-3310, 146.5, 3280] as [number, number, number]
+      },
+      {
+        id: 'wild-enchanted-fey',
+        name: 'Sylphira Rainha das Fadas',
+        biomeId: 'floresta_encantada' as DragonElement,
+        position: [-3090, 146.5, 3280] as [number, number, number]
       }
     ]
   });
@@ -1423,6 +1527,7 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
         element: guardian.biomeId,
         skinStyle: getDefaultSkinForElement(guardian.biomeId),
         isTitan: true,
+        isChroma: guardian.biomeId === 'floresta_encantada',
         scale: 0.65,
         isPlayer: false
       });
@@ -1544,6 +1649,30 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
       SECRET_ISLAND_CONFIG.islandCenter.z
     );
 
+    // 5.6 Sala de Portais & Reinos dos Portais (Diamantes, Moedas e Ilha Astral dos 4 Biomas)
+    const portalHallResult = buildPortalHall3D();
+    scene.add(portalHallResult.group);
+
+    const diamondRealmResult = buildDiamondCollectionRealm();
+    scene.add(diamondRealmResult.group);
+
+    const coinRealmResult = buildCoinCollectionRealm();
+    scene.add(coinRealmResult.group);
+
+    const fourBiomesIslandResult = buildFourBiomesIslandRealm();
+    scene.add(fourBiomesIslandResult.group);
+
+    const portalAnimList: AnimatedPortalObject[] = [
+      ...portalHallResult.animList,
+      ...diamondRealmResult.animList,
+      ...coinRealmResult.animList,
+      ...fourBiomesIslandResult.animList
+    ];
+    const allPortalCollectibles: CollectibleItem3D[] = [
+      ...diamondRealmResult.collectibles,
+      ...coinRealmResult.collectibles
+    ];
+
     // 6. Floating Draconic Crystals / Gems
     const crystalsGroup = new THREE.Group();
     scene.add(crystalsGroup);
@@ -1597,9 +1726,18 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
       planicie: { primary: '#3d2c14', secondary: '#eab308', emissive: '#fde047' },
       ancestral: { primary: '#3d301b', secondary: '#f59e0b', emissive: '#fbbf24' },
       negro: { primary: '#09070e', secondary: '#4c1d95', emissive: '#a855f7' },
-      eletrico: { primary: '#082f49', secondary: '#00f0ff', emissive: '#facc15' }
+      eletrico: { primary: '#082f49', secondary: '#00f0ff', emissive: '#facc15' },
+      demonio: { primary: '#1a0509', secondary: '#b91c1c', emissive: '#ef4444' },
+      anjo: { primary: '#f8fafc', secondary: '#fbbf24', emissive: '#fde047' },
+      alienigena: { primary: '#1e1b4b', secondary: '#10b981', emissive: '#34d399' },
+      floresta_encantada: { primary: '#2e1065', secondary: '#ec4899', emissive: '#f472b6' }
     };
     const curElemColors = elementColors[activeDragon.element] || elementColors.magma;
+    const isPlayerChroma = !!(
+      activeDragon.isChroma ||
+      activeDragon.visual?.isChroma ||
+      activeDragon.visual?.skinStyle === 'chroma-prismatic-shift'
+    );
 
     const playerDragon = buildRealisticDragonModel({
       element: activeDragon.element,
@@ -1610,6 +1748,7 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
         emissive: activeDragon.visual?.glowColor || curElemColors.emissive
       },
       isTitan,
+      isChroma: isPlayerChroma,
       scale: dragonScale,
       equippedArmor: activeDragon.equippedArmor,
       isPlayer: true
@@ -1806,10 +1945,63 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
-    canvasRef.current.addEventListener('mousedown', handleMouseDown);
+    const canvasEl = canvasRef.current;
+    if (canvasEl) {
+      canvasEl.addEventListener('mousedown', handleMouseDown);
+      canvasEl.addEventListener('wheel', handleWheel, { passive: false });
+    }
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mouseup', handleMouseUp);
-    canvasRef.current.addEventListener('wheel', handleWheel, { passive: false });
+
+    // Touch gesture handlers for tablets and Nintendo Switch touchscreen
+    let touchPinchDist = 0;
+    const handleCanvasTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        stateRef.current.isMouseDown = true;
+        stateRef.current.mouseLastX = e.touches[0].clientX;
+        stateRef.current.mouseLastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        touchPinchDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    };
+
+    const handleCanvasTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 1 && stateRef.current.isMouseDown) {
+        const deltaX = e.touches[0].clientX - stateRef.current.mouseLastX;
+        const deltaY = e.touches[0].clientY - stateRef.current.mouseLastY;
+        stateRef.current.mouseLastX = e.touches[0].clientX;
+        stateRef.current.mouseLastY = e.touches[0].clientY;
+        stateRef.current.cameraAngles.theta -= deltaX * 0.007;
+        stateRef.current.cameraAngles.phi = Math.max(
+          0.05,
+          Math.min(Math.PI / 2.2, stateRef.current.cameraAngles.phi + deltaY * 0.007)
+        );
+      } else if (e.touches.length === 2) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const diff = touchPinchDist - dist;
+        stateRef.current.cameraAngles.radius = Math.max(
+          5,
+          Math.min(24, stateRef.current.cameraAngles.radius + diff * 0.04)
+        );
+        touchPinchDist = dist;
+      }
+    };
+
+    const handleCanvasTouchEnd = () => {
+      stateRef.current.isMouseDown = false;
+    };
+
+    if (canvasEl) {
+      canvasEl.addEventListener('touchstart', handleCanvasTouchStart, { passive: true });
+      canvasEl.addEventListener('touchmove', handleCanvasTouchMove, { passive: true });
+      canvasEl.addEventListener('touchend', handleCanvasTouchEnd, { passive: true });
+    }
 
     // 10. Action Triggers & Flight Controls
     const triggerTakeoff = () => {
@@ -2091,6 +2283,21 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
       }
     };
 
+    let teleportCooldown = 0;
+
+    const warpViaPortalZone = (zone: typeof PORTAL_ZONES[number]) => {
+      teleportCooldown = 3.0;
+      soundFx.playWhoosh();
+      soundFx.playVictory();
+      triggerTeleport(zone.destination[0], zone.destination[2], zone.destinationLabel);
+      setCollectedNotification({
+        text: `🌀 ${zone.name.toUpperCase()}`,
+        subtext: `Teletransportado para ${zone.destinationLabel}!`,
+        icon: zone.id.includes('diamond') ? '💎' : zone.id.includes('coin') ? '🪙' : '🌌'
+      });
+      setTimeout(() => setCollectedNotification(null), 4500);
+    };
+
     const triggerInteraction = () => {
       const state = stateRef.current;
       // If dismounted and near dragon, mount dragon!
@@ -2148,6 +2355,16 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
         return;
       }
 
+      // Check Sala de Portais & Realm Portals
+      for (const zone of PORTAL_ZONES) {
+        const dist = Math.hypot(playerPos.x - zone.position[0], playerPos.z - zone.position[2]);
+        const dy = Math.abs(playerPos.y - zone.position[1]);
+        if (dist < zone.triggerRadius + 6.5 && dy < 14) {
+          warpViaPortalZone(zone);
+          return;
+        }
+      }
+
       for (const nest of stateRef.current.nests) {
         const nestPos = new THREE.Vector3(...nest.position);
         if (playerPos.distanceTo(nestPos) < 12 && nest.ready) {
@@ -2157,11 +2374,28 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
           soundFx.playEggCrack();
           soundFx.playVictory();
           const isSecret = nest.biomeId === 'ancestral' || nest.biomeId === 'negro' || nest.biomeId === 'eletrico';
-          const secretIcon = nest.biomeId === 'ancestral' ? '🏛️' : nest.biomeId === 'eletrico' ? '⚡' : '🌑';
+          const isAstral = nest.biomeId === 'demonio' || nest.biomeId === 'anjo' || nest.biomeId === 'alienigena' || nest.biomeId === 'floresta_encantada';
+          const secretIcon = nest.biomeId === 'ancestral'
+            ? '🏛️'
+            : nest.biomeId === 'eletrico'
+            ? '⚡'
+            : nest.biomeId === 'demonio'
+            ? '😈'
+            : nest.biomeId === 'anjo'
+            ? '👼'
+            : nest.biomeId === 'alienigena'
+            ? '👽'
+            : nest.biomeId === 'floresta_encantada'
+            ? '🧚'
+            : '🌑';
           setCollectedNotification({
-            text: isSecret ? `✨ OVO TITÃ DA ILHA SECRETA COLETADO!` : `👑 OVO TITÃ SUPREMO COLETADO!`,
-            subtext: `${newEgg.name} (Raridade TITÃ) adicionado à tua Incubadora! ${isSecret ? 'Exclusivo da Ilha Secreta no Mundo 3D!' : ''}`,
-            icon: isSecret ? secretIcon : '👑'
+            text: isAstral
+              ? `🌌 OVO ASTRAL DE ${nest.biomeName.toUpperCase()} COLETADO!`
+              : isSecret
+              ? `✨ OVO TITÃ DA ILHA SECRETA COLETADO!`
+              : `👑 OVO TITÃ SUPREMO COLETADO!`,
+            subtext: `${newEgg.name} (Raridade ${newEgg.rarity.toUpperCase()}) adicionado à tua Incubadora!`,
+            icon: isSecret || isAstral ? secretIcon : '👑'
           });
           setTimeout(() => setCollectedNotification(null), 4500);
 
@@ -2205,7 +2439,6 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
     let lastTime = performance.now();
     let barrierImpactIntensity = 0;
     let barrierNoticeCooldown = 0;
-    let teleportCooldown = 0;
 
     const animate = (currentTime: number) => {
       animationFrameId = requestAnimationFrame(animate);
@@ -2221,14 +2454,83 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
       if (state.takeoffGrace > 0) state.takeoffGrace -= dt;
       if (teleportCooldown > 0) teleportCooldown -= dt;
 
-      // Movement Input Processing
-      const inputForward = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 0.6 : 0) + state.touchMovement.y;
-      const inputTurn = (keys.KeyD || keys.ArrowRight ? -1 : 0) + (keys.KeyA || keys.ArrowLeft ? 1 : 0) - state.touchMovement.x;
-      const inputAscend = (keys.Space || state.touchFlyingUp) ? 1 : 0;
-      const inputDescend = (keys.ShiftLeft || keys.ShiftRight || keys.KeyC || state.touchFlyingDown) ? 1 : 0;
-      const isBoostKey = keys.KeyQ || state.touchBoosting;
+      // Poll Nintendo Switch Joy-Con / Pro Controller / Gamepad
+      const gp = pollGamepad();
+      const gpForward = -gp.axes.moveY;
+      const gpTurn = -gp.axes.moveX;
+
+      // Movement Input Processing (Keyboard + Touch Joystick + Gamepad)
+      const inputForward = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 0.6 : 0) + state.touchMovement.y + gpForward;
+      const inputTurn = (keys.KeyD || keys.ArrowRight ? -1 : 0) + (keys.KeyA || keys.ArrowLeft ? 1 : 0) - state.touchMovement.x + gpTurn;
+      const inputAscend = (keys.Space || state.touchFlyingUp || gp.buttons.b) ? 1 : 0;
+      const inputDescend = (keys.ShiftLeft || keys.ShiftRight || keys.KeyC || state.touchFlyingDown || gp.buttons.r) ? 1 : 0;
+      const isBoostKey = keys.KeyQ || state.touchBoosting || gp.buttons.zl;
       const isHyper = state.isHyperSpeed;
       const canBoost = isBoostKey && (isHyper || state.stamina > 8);
+
+      // Gamepad Right Stick Camera Orbit (360 degrees)
+      if (Math.abs(gp.axes.lookX) > 0.05 || Math.abs(gp.axes.lookY) > 0.05) {
+        state.cameraAngles.theta -= gp.axes.lookX * 3.2 * dt;
+        state.cameraAngles.phi = Math.max(
+          0.05,
+          Math.min(Math.PI / 2.2, state.cameraAngles.phi + gp.axes.lookY * 2.6 * dt)
+        );
+      }
+
+      // Gamepad Button Actions (Nintendo Switch Pro / Joy-Con Mapping)
+      if (gp.buttons.zr && state.attackCooldown <= 0) {
+        triggerBreathAttack();
+        vibrate(80, 0.4, 0.7);
+      }
+      if (gp.buttons.y && state.roarCooldown <= 0) {
+        triggerRoar();
+        vibrate(120, 0.6, 0.8);
+      }
+      if (gp.buttons.b && state.isMounted && !state.isFlying) {
+        triggerTakeoff();
+        vibrate(80, 0.3, 0.5);
+      }
+      if (gp.buttons.x) {
+        if (!state.gpXHeld) {
+          state.gpXHeld = true;
+          if (state.isMounted) triggerDismount();
+          else triggerMount();
+          vibrate(50, 0.2, 0.3);
+        }
+      } else {
+        state.gpXHeld = false;
+      }
+      if (gp.buttons.a) {
+        if (!state.gpAHeld) {
+          state.gpAHeld = true;
+          triggerInteraction();
+          vibrate(50, 0.2, 0.3);
+        }
+      } else {
+        state.gpAHeld = false;
+      }
+      if (gp.buttons.plus) {
+        if (!state.gpPlusHeld) {
+          state.gpPlusHeld = true;
+          onReturnToBase();
+        }
+      } else {
+        state.gpPlusHeld = false;
+      }
+      if (gp.buttons.minus) {
+        if (!state.gpMinusHeld) {
+          state.gpMinusHeld = true;
+          setShowControlsGuide(prev => !prev);
+        }
+      } else {
+        state.gpMinusHeld = false;
+      }
+      if (gp.buttons.dpadUp) {
+        setShowSkinModal(true);
+      }
+      if (gp.buttons.dpadRight) {
+        setShowTeleportMap(true);
+      }
 
       // --- BRANCH: MOUNTED DRAGON VS ON-FOOT RIDER ---
       if (state.isMounted) {
@@ -2700,6 +3002,7 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
                 emissive: rPlayer.dragon.visual.glowColor
               } : undefined,
               isTitan: rPlayer.dragon?.rarity === 'tita',
+              isChroma: !!(rPlayer.dragon?.isChroma || rPlayer.dragon?.visual?.isChroma || rPlayer.dragon?.visual?.skinStyle === 'chroma-prismatic-shift'),
               scale: 1.0,
               equippedArmor: rPlayer.dragon?.equippedArmor ? {
                 peitoral: !!rPlayer.dragon.equippedArmor.peitoral,
@@ -2833,6 +3136,15 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
           icon: '🏔️'
         });
         setTimeout(() => setCollectedNotification(null), 4000);
+      } else if (teleportCooldown <= 0) {
+        for (const zone of PORTAL_ZONES) {
+          const distToZone = Math.hypot(activeFollowPos.x - zone.position[0], activeFollowPos.z - zone.position[2]);
+          const dy = Math.abs(activeFollowPos.y - zone.position[1]);
+          if (distToZone < zone.triggerRadius && dy < 10) {
+            warpViaPortalZone(zone);
+            break;
+          }
+        }
       }
 
       // A. Check Nests
@@ -2842,21 +3154,32 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
           const dist = activeFollowPos.distanceTo(nestPos);
           if (dist < 12 && nest.ready) {
             const isSecret = nest.biomeId === 'ancestral' || nest.biomeId === 'negro' || nest.biomeId === 'eletrico';
+            const isAstral = nest.biomeId === 'demonio' || nest.biomeId === 'anjo' || nest.biomeId === 'alienigena' || nest.biomeId === 'floresta_encantada';
             const nestTitle = nest.biomeId === 'ancestral'
               ? '🏛️ NINHO SAGRADO: Vila Ancestral (Ilha Secreta)'
               : nest.biomeId === 'negro'
               ? '🌑 NINHO DO VAZIO: Bioma Negro (Ilha Secreta)'
               : nest.biomeId === 'eletrico'
               ? '⚡ NINHO DA TEMPESTADE: Bioma Elétrico (Ilha Secreta)'
+              : nest.biomeId === 'demonio'
+              ? '😈 NINHO INFERNAL: Bioma Demónio (Eternos/Divinos do Mal)'
+              : nest.biomeId === 'anjo'
+              ? '👼 NINHO SERÁFICO: Bioma Anjo (Eternos/Divinos do Bem)'
+              : nest.biomeId === 'alienigena'
+              ? '👽 NINHO CÓSMICO: Bioma Alienígena (Croma & Exclusivos)'
+              : nest.biomeId === 'floresta_encantada'
+              ? '🧚 NINHO DAS FADAS: Floresta Encantada (Croma & Heróicos)'
               : `👑 NINHO TITÃ: ${nest.biomeName}`;
-            const nestDesc = isSecret
+            const nestDesc = isAstral
+              ? `Ovo Exclusivo da Ilha Astral dos 4 Biomas! Gera dragões Croma, Heróicos, Eternos ou Divinos.`
+              : isSecret
               ? `Ovo Titã Exclusivo da Ilha Secreta! Só pode ser coletado fisicamente aqui no mundo 3D.`
               : `Ovo Titã Supremo (Raridade TITÃ) emitindo energia colossal no ninho.`;
             setNearbyInteraction({
               type: 'nest',
               title: nestTitle,
               description: nestDesc,
-              actionLabel: isSecret ? 'Pressione [E] para Coletar Ovo Exclusivo da Ilha' : 'Pressione [E] para Coletar Ovo Titã',
+              actionLabel: isAstral ? 'Pressione [E] para Coletar Ovo Astral' : isSecret ? 'Pressione [E] para Coletar Ovo Exclusivo da Ilha' : 'Pressione [E] para Coletar Ovo Titã',
               id: nest.id
             });
             interactionFound = true;
@@ -2930,6 +3253,25 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
         }
       }
 
+      // F. Check Sala de Portais & Realm Portals
+      if (!interactionFound) {
+        for (const zone of PORTAL_ZONES) {
+          const distToZone = Math.hypot(activeFollowPos.x - zone.position[0], activeFollowPos.z - zone.position[2]);
+          const dy = Math.abs(activeFollowPos.y - zone.position[1]);
+          if (distToZone < zone.triggerRadius + 7.5 && dy < 14) {
+            setNearbyInteraction({
+              type: 'portal',
+              title: zone.name,
+              description: `${zone.subtitle} • Destino: ${zone.destinationLabel}`,
+              actionLabel: 'Entrar no Portal (Pressione [E])',
+              id: zone.id
+            });
+            interactionFound = true;
+            break;
+          }
+        }
+      }
+
       // Gentle floating and spinning animation for shop icon and rune circle
       if (floatingShopIcon) {
         floatingShopIcon.rotation.y = currentTime * 0.0018;
@@ -2951,6 +3293,50 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
       secretIslandResult.voidFlames.forEach((flame, idx) => {
         const s = 1.0 + Math.sin(currentTime * 0.008 + idx) * 0.25;
         flame.scale.set(s, s * 1.3, s);
+      });
+
+      // Sala de Portais, Realms & 3D Collectibles (Diamonds & Coins)
+      portalAnimList.forEach(item => {
+        if (item.rotSpeedX) item.mesh.rotation.x += item.rotSpeedX * dt;
+        if (item.rotSpeedY) item.mesh.rotation.y += item.rotSpeedY * dt;
+        if (item.rotSpeedZ) item.mesh.rotation.z += item.rotSpeedZ * dt;
+        if (item.bobAmplitude && item.bobSpeed && item.baseY !== undefined) {
+          item.mesh.position.y = item.baseY + Math.sin(currentTime * 0.001 * item.bobSpeed) * item.bobAmplitude;
+        }
+      });
+
+      allPortalCollectibles.forEach(item => {
+        if (item.collectedAt > 0) {
+          if (currentTime - item.collectedAt > 18000) {
+            item.collectedAt = 0;
+            item.mesh.visible = true;
+          }
+          return;
+        }
+        const dx = activeFollowPos.x - item.position.x;
+        const dy = activeFollowPos.y - item.position.y;
+        const dz = activeFollowPos.z - item.position.z;
+        if (dx * dx + dy * dy + dz * dz < 36) {
+          item.collectedAt = currentTime;
+          item.mesh.visible = false;
+          soundFx.playGemCollect();
+          if (item.kind === 'diamond') {
+            onCollectDiamondsRef.current?.(item.value);
+            setCollectedNotification({
+              text: `💎 +${item.value} DIAMANTES COLETADOS!`,
+              subtext: 'Tesouro do Vale Cristalino adicionado ao teu saldo!',
+              icon: '💎'
+            });
+          } else {
+            onCollectCoinsRef.current?.(item.value);
+            setCollectedNotification({
+              text: `🪙 +${item.value} MOEDAS DE OURO COLETADAS!`,
+              subtext: 'Ouro da Cidadela Dourada adicionado ao teu saldo!',
+              icon: '🪙'
+            });
+          }
+          setTimeout(() => setCollectedNotification(null), 2600);
+        }
       });
 
       if (!interactionFound) {
@@ -3080,6 +3466,27 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
             <span className="hidden sm:inline">Skin Realista [K]</span>
           </button>
 
+          {/* Quick Portal Hall Button */}
+          <button
+            onClick={() => {
+              soundFx.playWhoosh();
+              actionHandlersRef.current?.teleportTo?.(PORTAL_HALL_CENTER[0], PORTAL_HALL_CENTER[2] + 14, 'Sala de Portais');
+            }}
+            className="px-3 py-2 rounded-xl bg-purple-950/85 hover:bg-purple-900/90 text-purple-200 border border-purple-500/50 text-xs font-mono font-bold flex items-center gap-1.5 transition-all shadow-lg backdrop-blur-md active:scale-95"
+            title="Ir direto para a Sala de Portais (Diamantes, Moedas & Ilha dos 4 Biomas)"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+            <span className="hidden sm:inline">Sala de Portais</span>
+            <span className="sm:hidden">Portais</span>
+          </button>
+
+          {/* Diamonds & Coins Live Readout */}
+          <div className="hidden lg:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#111114]/90 border border-white/10 text-xs font-mono shadow-lg backdrop-blur-md">
+            <span className="text-cyan-300 font-bold" title="Diamantes Coletados">💎 {diamonds.toLocaleString()}</span>
+            <span className="text-white/20">|</span>
+            <span className="text-amber-300 font-bold" title="Moedas de Ouro Coletadas">🪙 {coins.toLocaleString()}</span>
+          </div>
+
           {/* Single Island Sector Badge */}
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#111114]/90 border border-white/10 text-xs font-mono shadow-lg backdrop-blur-md">
             <Compass className="w-4 h-4 text-orange-400" />
@@ -3118,15 +3525,103 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
           )}
         </div>
 
-        {/* Right: Quick Tools (Teleport, HyperSpeed, Audio, Help, Incubator, Clothes Shop) */}
+        {/* Right: Quick Tools (Multiplayer Hub, Platform Mode, Creator, etc.) */}
         <div className="flex items-center gap-2 pointer-events-auto">
-          {/* Online Players Counter & Room Badge */}
+          {/* Interactive Multiplayer Hub Button */}
           {multiplayer && (
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#111114]/90 border border-emerald-500/40 text-emerald-300 text-xs font-mono shadow-lg backdrop-blur-md">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <button
+              onClick={() => {
+                soundFx.playClick();
+                setShowMultiplayerHub(true);
+              }}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#111114]/90 hover:bg-emerald-950/40 border border-emerald-500/50 text-emerald-300 text-xs font-mono font-bold shadow-lg backdrop-blur-md transition-all active:scale-95 cursor-pointer"
+              title="Abrir Hub Multijogador Online (Salas, Jogadores, Duelos)"
+            >
+              <Globe className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
               <span>{multiplayer.remotePlayers.size + 1} Online</span>
-            </div>
+            </button>
           )}
+
+          {/* Cross-Platform Device Selector (Tablet / Nintendo Switch / PC) */}
+          <div className="relative">
+            <button
+              onClick={() => {
+                soundFx.playClick();
+                setShowPlatformSelector(prev => !prev);
+              }}
+              className={`px-3 py-2 rounded-xl border text-xs font-mono font-bold flex items-center gap-1.5 shadow-lg backdrop-blur-md transition-all active:scale-95 ${
+                isNintendoActive
+                  ? 'bg-red-950/80 border-red-500/60 text-red-300 shadow-[0_0_12px_rgba(239,68,68,0.3)]'
+                  : isTabletActive
+                  ? 'bg-cyan-950/80 border-cyan-500/60 text-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.3)]'
+                  : 'bg-[#111114]/90 border-white/15 text-white/90 hover:bg-white/10'
+              }`}
+              title="Alternar Modo de Controlos: Tablet (Touch), Nintendo Switch (Comando) ou Computador (Teclado/Rato)"
+            >
+              {isNintendoActive ? (
+                <>
+                  <Gamepad2 className="w-3.5 h-3.5 text-red-400 animate-pulse" />
+                  <span>Nintendo Switch</span>
+                </>
+              ) : isTabletActive ? (
+                <>
+                  <Tablet className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Tablet Touch</span>
+                </>
+              ) : (
+                <>
+                  <Monitor className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Computador</span>
+                </>
+              )}
+            </button>
+
+            {/* Platform Dropdown */}
+            {showPlatformSelector && (
+              <div className="absolute right-0 top-full mt-2 w-60 bg-[#12111b]/98 border border-white/20 rounded-2xl p-2 shadow-2xl backdrop-blur-md z-40 space-y-1 animate-in zoom-in-95 text-white">
+                <div className="text-[10px] uppercase font-mono text-white/40 px-2 py-1 font-bold">
+                  Modo de Controlo
+                </div>
+                <button
+                  onClick={() => { setPlatformMode('auto'); setShowPlatformSelector(false); soundFx.playClick(); }}
+                  className={`w-full px-2.5 py-1.5 rounded-xl text-xs font-mono flex items-center justify-between ${
+                    platformMode === 'auto' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'hover:bg-white/5 text-white/70'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">⚡ Deteção Automática</span>
+                  {platformMode === 'auto' && <Check className="w-3.5 h-3.5 text-amber-400" />}
+                </button>
+                <button
+                  onClick={() => { setPlatformMode('computer'); setShowPlatformSelector(false); soundFx.playClick(); }}
+                  className={`w-full px-2.5 py-1.5 rounded-xl text-xs font-mono flex items-center justify-between ${
+                    platformMode === 'computer' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'hover:bg-white/5 text-white/70'
+                  }`}
+                >
+                  <span className="flex items-center gap-2"><Monitor className="w-3.5 h-3.5 text-amber-400" /> Computador (Teclado)</span>
+                  {platformMode === 'computer' && <Check className="w-3.5 h-3.5 text-amber-400" />}
+                </button>
+                <button
+                  onClick={() => { setPlatformMode('tablet'); setShowPlatformSelector(false); soundFx.playClick(); }}
+                  className={`w-full px-2.5 py-1.5 rounded-xl text-xs font-mono flex items-center justify-between ${
+                    platformMode === 'tablet' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'hover:bg-white/5 text-white/70'
+                  }`}
+                >
+                  <span className="flex items-center gap-2"><Tablet className="w-3.5 h-3.5 text-cyan-400" /> Tablet (Touch Joystick)</span>
+                  {platformMode === 'tablet' && <Check className="w-3.5 h-3.5 text-cyan-400" />}
+                </button>
+                <button
+                  onClick={() => { setPlatformMode('nintendo'); setShowPlatformSelector(false); soundFx.playClick(); }}
+                  className={`w-full px-2.5 py-1.5 rounded-xl text-xs font-mono flex items-center justify-between ${
+                    platformMode === 'nintendo' ? 'bg-red-500/20 text-red-300 border border-red-500/40' : 'hover:bg-white/5 text-white/70'
+                  }`}
+                >
+                  <span className="flex items-center gap-2"><Gamepad2 className="w-3.5 h-3.5 text-red-400" /> Nintendo Switch (Joy-Con)</span>
+                  {platformMode === 'nintendo' && <Check className="w-3.5 h-3.5 text-red-400" />}
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* Creator Panel Button */}
           {isCreatorMode && onOpenCreatorPanel && (
@@ -3625,7 +4120,11 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
         onClose={() => setShowSkinModal(false)}
         onEquipSkin={(dragonId, skinStyle, customColors) => {
           if (playerDragonRef.current?.updateSkin) {
-            playerDragonRef.current.updateSkin(skinStyle, customColors);
+            playerDragonRef.current.updateSkin(
+              skinStyle,
+              customColors,
+              skinStyle === 'chroma-prismatic-shift' || !!activeDragon.isChroma
+            );
           }
           if (onUpdateDragonSkin) {
             onUpdateDragonSkin(dragonId, skinStyle, customColors);
@@ -3669,6 +4168,142 @@ export const DragonWorld3D: React.FC<DragonWorld3DProps> = ({
               actionHandlersRef.current.teleportTo(pos[0], pos[2], 'Jogador Aliado');
             }
           }}
+        />
+      )}
+
+      {/* NINTENDO SWITCH DEDICATED HUD & BUTTON PROMPTS BAR */}
+      {isNintendoActive && (
+        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 pointer-events-auto z-20 flex flex-col items-center gap-1.5 max-w-[94vw]">
+          {/* Controller connection badge */}
+          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-black/85 border border-red-500/40 shadow-xl backdrop-blur-md">
+            <div className="flex items-center gap-1">
+              <span className="w-2.5 h-3.5 rounded-l-sm bg-[#00b2ff] inline-block" />
+              <span className="w-2.5 h-3.5 rounded-r-sm bg-[#ff3c28] inline-block" />
+            </div>
+            <span className="text-[11px] font-mono font-bold text-white tracking-wide">
+              {gamepadState.connected 
+                ? (gamepadState.isNintendo ? 'Nintendo Joy-Con / Pro Conectado' : 'Comando Conectado (Modo Nintendo)')
+                : 'Modo Nintendo Ativo (Conecte Joy-Con ou Comando)'}
+            </span>
+            <span className={`w-2 h-2 rounded-full ${gamepadState.connected ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-amber-400 animate-ping'}`} />
+          </div>
+
+          {/* Quick Nintendo Button Prompts Ribbon */}
+          <div className="flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-2xl bg-zinc-950/90 border border-white/10 shadow-2xl backdrop-blur-md text-[11px] font-mono font-bold text-white/90">
+            {/* [B] Action */}
+            <div className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 flex items-center justify-center text-[10px] font-black">B</span>
+              <span className="text-white/80">{isFlying ? 'Subir' : 'Decolar'}</span>
+            </div>
+            <span className="text-white/20">|</span>
+
+            {/* [ZR] Fire breath */}
+            <div className="flex items-center gap-1.5">
+              <span className="px-1.5 h-5 rounded bg-red-600/30 border border-red-400 text-red-300 flex items-center justify-center text-[10px] font-black">ZR</span>
+              <span className="text-white/80">Sopro Titã</span>
+            </div>
+            <span className="text-white/20">|</span>
+
+            {/* [ZL] Turbo */}
+            <div className="flex items-center gap-1.5">
+              <span className="px-1.5 h-5 rounded bg-amber-600/30 border border-amber-400 text-amber-300 flex items-center justify-center text-[10px] font-black">ZL</span>
+              <span className="text-white/80">Turbo</span>
+            </div>
+            <span className="text-white/20">|</span>
+
+            {/* [X] Mount/Dismount */}
+            <div className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full bg-blue-500/20 border border-blue-400 text-blue-300 flex items-center justify-center text-[10px] font-black">X</span>
+              <span className="text-white/80">{isMounted ? 'Desmontar' : 'Montar'}</span>
+            </div>
+            <span className="text-white/20">|</span>
+
+            {/* [Y] Roar */}
+            <div className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 flex items-center justify-center text-[10px] font-black">Y</span>
+              <span className="text-white/80">Rugido</span>
+            </div>
+            <span className="text-white/20">|</span>
+
+            {/* [A] Interact */}
+            <div className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full bg-purple-500/20 border border-purple-400 text-purple-300 flex items-center justify-center text-[10px] font-black">A</span>
+              <span className="text-white/80">Ação / Loja</span>
+            </div>
+            <span className="text-white/20">|</span>
+
+            {/* [+] Menu */}
+            <div className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full bg-white/10 border border-white/40 text-white flex items-center justify-center text-[10px] font-black">+</span>
+              <span className="text-white/80">Base</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VIRTUAL TOUCH CONTROLS (TABLET / MOBILE TOUCHPAD) */}
+      {isTabletActive && (
+        <VirtualTouchControls
+          isFlying={isFlying}
+          isMounted={isMounted}
+          isHyperSpeed={isHyperSpeed}
+          distanceToDragon={distanceToDragon}
+          onMove={(move) => {
+            stateRef.current.touchMovement = move;
+          }}
+          onAscend={(active) => {
+            stateRef.current.touchFlyingUp = active;
+          }}
+          onDescend={(active) => {
+            stateRef.current.touchFlyingDown = active;
+          }}
+          onBoost={(active) => {
+            stateRef.current.touchBoosting = active;
+          }}
+          onBreathAttack={(active) => {
+            stateRef.current.touchAttacking = active;
+            if (active && actionHandlersRef.current?.attack) {
+              actionHandlersRef.current.attack();
+            }
+          }}
+          onRoar={() => {
+            actionHandlersRef.current?.roar?.();
+          }}
+          onMountToggle={() => {
+            if (isMounted) {
+              actionHandlersRef.current?.dismount?.();
+            } else {
+              actionHandlersRef.current?.mount?.();
+            }
+          }}
+          onOpenMap={() => setShowTeleportMap(true)}
+          onOpenSkins={() => setShowSkinModal(true)}
+          onCallDragon={() => actionHandlersRef.current?.callDragon?.()}
+          visible={true}
+        />
+      )}
+
+      {/* MULTIPLAYER ONLINE HUB (ROOMS, ROSTER, DUELS, RADAR) */}
+      {showMultiplayerHub && multiplayer && (
+        <MultiplayerHubModal
+          isOpen={showMultiplayerHub}
+          onClose={() => setShowMultiplayerHub(false)}
+          remotePlayers={multiplayer.remotePlayers}
+          chatMessages={multiplayer.chatMessages}
+          currentRoom={multiplayer.currentRoom}
+          onChangeRoom={(newRoom) => multiplayer.changeRoom(newRoom)}
+          onSendChat={(msg) => multiplayer.sendChat(msg)}
+          onSendAction={(act, payload) => multiplayer.sendAction(act, payload)}
+          onTeleportToPlayer={(pos) => {
+            if (actionHandlersRef.current?.teleportTo) {
+              actionHandlersRef.current.teleportTo(pos[0], pos[2], 'Aliado');
+            }
+          }}
+          myPlayerId={multiplayer.myPlayerId}
+          myUsername={userProfile?.username || 'Francisco'}
+          myDragon={activeDragon}
+          isCreator={isCreatorMode}
+          pingMs={multiplayer.pingMs}
         />
       )}
     </div>

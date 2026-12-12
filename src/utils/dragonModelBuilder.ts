@@ -24,6 +24,7 @@ export interface RealisticDragonConfig {
   };
   isPlayer?: boolean;
   isTitan?: boolean;
+  isChroma?: boolean;
   customColors?: {
     primary: string;
     secondary: string;
@@ -50,7 +51,11 @@ export interface RealisticDragonInstance {
   mountedRiderGroup?: THREE.Group;
   setRiderMounted?: (mounted: boolean) => void;
   updateMountedRiderCustomization?: (opts: Partial<RiderCustomizationOptions>) => void;
-  updateSkin?: (newSkin: DragonSkinStyle, newColors?: { primary: string; secondary: string; emissive: string }) => void;
+  updateSkin?: (
+    newSkin: DragonSkinStyle,
+    newColors?: { primary: string; secondary: string; emissive: string },
+    isChromaOverride?: boolean
+  ) => void;
   updateAnimation: (
     dt: number,
     currentTime: number,
@@ -79,8 +84,16 @@ const ELEMENT_PALETTES: Record<DragonElement, { primary: string; secondary: stri
   planicie: { primary: '#2a1f0a', secondary: '#eab308', emissive: '#fde047' },
   ancestral: { primary: '#3d301b', secondary: '#f59e0b', emissive: '#fbbf24' },
   negro: { primary: '#08060c', secondary: '#4c1d95', emissive: '#a855f7' },
-  eletrico: { primary: '#082f49', secondary: '#00f0ff', emissive: '#facc15' }
+  eletrico: { primary: '#082f49', secondary: '#00f0ff', emissive: '#facc15' },
+  demonio: { primary: '#120307', secondary: '#dc2626', emissive: '#ef4444' },
+  anjo: { primary: '#e2e8f0', secondary: '#fbbf24', emissive: '#fef08a' },
+  alienigena: { primary: '#140c2e', secondary: '#10b981', emissive: '#34d399' },
+  floresta_encantada: { primary: '#064e3b', secondary: '#ec4899', emissive: '#a7f3d0' }
 };
+
+const _chromaPrimary = new THREE.Color();
+const _chromaSecondary = new THREE.Color();
+const _chromaEmissive = new THREE.Color();
 
 /**
  * Builds an anatomically rich, highly articulated 3D dragon with:
@@ -94,6 +107,7 @@ const ELEMENT_PALETTES: Record<DragonElement, { primary: string; secondary: stri
 export function buildRealisticDragonModel(config: RealisticDragonConfig): RealisticDragonInstance {
   const element = config.element || 'magma';
   let activeSkinStyle: DragonSkinStyle = config.skinStyle || getDefaultSkinForElement(element);
+  let isChromaActive = !!config.isChroma || activeSkinStyle === 'chroma-prismatic-shift';
   const skinDef = getSkinDefinition(activeSkinStyle);
   let curColors = config.customColors || {
     primary: skinDef.primaryColor || ELEMENT_PALETTES[element]?.primary || ELEMENT_PALETTES.magma.primary,
@@ -1222,6 +1236,26 @@ export function buildRealisticDragonModel(config: RealisticDragonConfig): Realis
         seg.rotation.x = -windBend + Math.sin(currentTime * 0.008 * flapRate + sIdx * 0.8) * (opt.isFlying ? 0.32 : 0.08);
       });
     }
+
+    // Real-Time Rainbow Color Shifting for Chroma Dragons & Chroma Skin
+    if (isChromaActive) {
+      const h1 = (currentTime * 0.00018) % 1;
+      const h2 = (h1 + 0.22) % 1;
+      const h3 = (h1 + 0.52) % 1;
+      _chromaPrimary.setHSL(h1, 0.85, 0.52);
+      _chromaSecondary.setHSL(h2, 0.92, 0.6);
+      _chromaEmissive.setHSL(h3, 1.0, 0.58);
+
+      bodyMat.color.copy(_chromaPrimary);
+      bodyMat.emissive.copy(_chromaEmissive);
+      accentMat.color.copy(_chromaSecondary);
+      accentMat.emissive.copy(_chromaEmissive);
+      bellyMat.color.copy(_chromaSecondary);
+      wingMat.color.copy(_chromaSecondary);
+      tongueMat.color.copy(_chromaEmissive);
+      tongueMat.emissive.copy(_chromaEmissive);
+      eyeMat.emissive.copy(_chromaEmissive);
+    }
   };
 
   return {
@@ -1272,8 +1306,15 @@ export function buildRealisticDragonModel(config: RealisticDragonConfig): Realis
         mountedCapeGroup.visible = opts.capeStyle !== 'none';
       }
     },
-    updateSkin: (newSkin: DragonSkinStyle, newColors?: { primary: string; secondary: string; emissive: string }) => {
+    updateSkin: (
+      newSkin: DragonSkinStyle,
+      newColors?: { primary: string; secondary: string; emissive: string },
+      isChromaOverride?: boolean
+    ) => {
       activeSkinStyle = newSkin;
+      isChromaActive = isChromaOverride !== undefined
+        ? (isChromaOverride || newSkin === 'chroma-prismatic-shift')
+        : (!!config.isChroma || newSkin === 'chroma-prismatic-shift');
       const def = getSkinDefinition(newSkin);
       const c = newColors || {
         primary: def.primaryColor,

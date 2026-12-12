@@ -35,7 +35,11 @@ const ELEMENT_GLOW_COLORS: Record<DragonElement, string> = {
   planicie: '#fde047',
   ancestral: '#fbbf24',
   negro: '#a855f7',
-  eletrico: '#00f0ff'
+  eletrico: '#00f0ff',
+  demonio: '#ef4444',
+  anjo: '#fef08a',
+  alienigena: '#34d399',
+  floresta_encantada: '#f472b6'
 };
 
 const ELEMENT_CAPE_COLORS: Record<DragonElement, string> = {
@@ -48,7 +52,11 @@ const ELEMENT_CAPE_COLORS: Record<DragonElement, string> = {
   planicie: '#713f12',
   ancestral: '#78350f',
   negro: '#2e1065',
-  eletrico: '#082f49'
+  eletrico: '#082f49',
+  demonio: '#7f1d1d',
+  anjo: '#fef9c3',
+  alienigena: '#312e81',
+  floresta_encantada: '#831843'
 };
 
 /**

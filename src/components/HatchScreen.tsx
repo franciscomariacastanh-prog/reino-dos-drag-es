@@ -45,6 +45,18 @@ export const HatchScreen: React.FC<HatchScreenProps> = ({ egg, onComplete }) => 
     switch (rarity) {
       case 'tita':
         return 'bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 text-white border-amber-300';
+      case 'divino_bem':
+        return 'bg-gradient-to-r from-amber-300 via-yellow-400 to-sky-300 text-slate-950 border-yellow-200';
+      case 'divino_mal':
+        return 'bg-gradient-to-r from-rose-700 via-red-800 to-purple-950 text-white border-rose-400';
+      case 'eterno_bem':
+        return 'bg-gradient-to-r from-sky-400 via-amber-300 to-emerald-300 text-slate-950 border-sky-200';
+      case 'eterno_mal':
+        return 'bg-gradient-to-r from-red-800 via-fuchsia-900 to-zinc-950 text-rose-100 border-red-500';
+      case 'exclusivo':
+        return 'bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-400 text-white border-cyan-200';
+      case 'heroico':
+        return 'bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 text-slate-950 border-emerald-200';
       case 'mitico':
         return 'bg-gradient-to-r from-purple-600 to-pink-500 text-white border-purple-300';
       case 'lendario':

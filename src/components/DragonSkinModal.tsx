@@ -52,6 +52,16 @@ export const DragonSkinModal: React.FC<DragonSkinModalProps> = ({
     switch (rarity) {
       case 'tita':
         return 'bg-gradient-to-r from-red-600 to-amber-600 text-amber-100 border-amber-400/50 shadow-[0_0_10px_rgba(239,68,68,0.3)]';
+      case 'exclusivo':
+        return 'bg-gradient-to-r from-pink-500 via-cyan-400 to-amber-400 text-slate-950 border-white/60';
+      case 'divino_bem':
+        return 'bg-gradient-to-r from-amber-300 to-sky-300 text-slate-950 border-yellow-200';
+      case 'divino_mal':
+      case 'eterno_mal':
+        return 'bg-gradient-to-r from-rose-700 to-black text-rose-100 border-rose-500/60';
+      case 'eterno_bem':
+      case 'heroico':
+        return 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 border-emerald-300';
       case 'lendario':
         return 'bg-gradient-to-r from-purple-600 to-amber-500 text-white border-purple-400/40';
       case 'epico':

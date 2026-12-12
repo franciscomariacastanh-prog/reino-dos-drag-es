@@ -71,7 +71,17 @@
   animation: pulse-tech 2s ease-in-out infinite;
 }
 
+@keyframes chroma-shift {
+  0% { filter: hue-rotate(0deg) saturate(1.35) brightness(1.08); }
+  50% { filter: hue-rotate(180deg) saturate(1.5) brightness(1.15); }
+  100% { filter: hue-rotate(360deg) saturate(1.35) brightness(1.08); }
+}
+
 .animate-egg-shake {
   animation: egg-shake 0.8s ease-in-out infinite;
+}
+
+.animate-chroma {
+  animation: chroma-shift 6s linear infinite;
 }
 

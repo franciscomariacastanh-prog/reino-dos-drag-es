@@ -97,6 +97,66 @@ export const DragonAvatar: React.FC<DragonAvatarProps> = ({
           horns: '#0369a1',
           particles: ['#00f0ff', '#facc15', '#38bdf8']
         };
+      case 'ancestral':
+        return {
+          glow: 'rgba(251, 191, 36, 0.85)',
+          accent: '#fbbf24',
+          bodyGrad: ['#451a03', '#b45309', '#f59e0b'],
+          bellyGrad: ['#fde68a', '#fef3c7', '#ffffff'],
+          eyeColor: '#fef08a',
+          horns: '#78350f',
+          particles: ['#fbbf24', '#f59e0b', '#fef08a']
+        };
+      case 'negro':
+        return {
+          glow: 'rgba(168, 85, 247, 0.8)',
+          accent: '#a855f7',
+          bodyGrad: ['#05040a', '#2e1065', '#6b21a8'],
+          bellyGrad: ['#7c3aed', '#c084fc', '#e9d5ff'],
+          eyeColor: '#e879f9',
+          horns: '#09090b',
+          particles: ['#a855f7', '#c084fc', '#7c3aed']
+        };
+      case 'demonio':
+        return {
+          glow: 'rgba(239, 68, 68, 0.85)',
+          accent: '#dc2626',
+          bodyGrad: ['#120307', '#7f1d1d', '#dc2626'],
+          bellyGrad: ['#ef4444', '#f43f5e', '#fca5a5'],
+          eyeColor: '#ff2222',
+          horns: '#090204',
+          particles: ['#dc2626', '#ef4444', '#991b1b']
+        };
+      case 'anjo':
+        return {
+          glow: 'rgba(254, 240, 138, 0.85)',
+          accent: '#fbbf24',
+          bodyGrad: ['#cbd5e1', '#f1f5f9', '#ffffff'],
+          bellyGrad: ['#fbbf24', '#fde68a', '#fef9c3'],
+          eyeColor: '#38bdf8',
+          horns: '#eab308',
+          particles: ['#fbbf24', '#fef08a', '#ffffff']
+        };
+      case 'alienigena':
+        return {
+          glow: 'rgba(52, 211, 153, 0.85)',
+          accent: '#34d399',
+          bodyGrad: ['#140c2e', '#312e81', '#10b981'],
+          bellyGrad: ['#34d399', '#a855f7', '#6ee7b7'],
+          eyeColor: '#6ee7b7',
+          horns: '#1e1b4b',
+          particles: ['#34d399', '#a855f7', '#06b6d4']
+        };
+      case 'floresta_encantada':
+        return {
+          glow: 'rgba(244, 114, 182, 0.82)',
+          accent: '#f472b6',
+          bodyGrad: ['#064e3b', '#059669', '#34d399'],
+          bellyGrad: ['#f472b6', '#a7f3d0', '#fbcfe8'],
+          eyeColor: '#f9a8d4',
+          horns: '#065f46',
+          particles: ['#f472b6', '#34d399', '#a78bfa']
+        };
       case 'planicie':
       default:
         return {
@@ -113,6 +173,7 @@ export const DragonAvatar: React.FC<DragonAvatarProps> = ({
 
   const theme = getElementTheme(element);
   const isRobo = element === 'robotico';
+  const isChroma = !!dragon.isChroma || !!visual?.isChroma || visual?.skinStyle === 'chroma-prismatic-shift';
   const hasHelm = !!dragon.equippedArmor.elmo;
   const hasChest = !!dragon.equippedArmor.peitoral;
   const hasWingsArmor = !!dragon.equippedArmor.asas;
@@ -137,7 +198,7 @@ export const DragonAvatar: React.FC<DragonAvatarProps> = ({
         viewBox="0 0 320 320"
         className={`w-full h-full relative z-10 filter drop-shadow-lg ${
           animate ? 'animate-float' : ''
-        }`}
+        } ${isChroma ? 'animate-chroma' : ''}`}
       >
         <defs>
           {/* Gradients */}
@@ -359,8 +420,13 @@ export const DragonAvatar: React.FC<DragonAvatarProps> = ({
         <path d="M 182 254 L 180 262 M 192 254 L 194 262 M 202 250 L 206 258" stroke={hasClaws ? '#facc15' : '#0f172a'} strokeWidth={hasClaws ? "4" : "3"} strokeLinecap="round" />
       </svg>
 
-      {/* Level / Titan Badge in Bottom Right */}
-      {isTitanPermanent ? (
+      {/* Level / Titan / Chroma Badge in Bottom Right */}
+      {isChroma ? (
+        <div className="absolute -bottom-2 bg-gradient-to-r from-pink-500 via-cyan-400 to-amber-400 text-slate-950 font-tech font-bold text-xs px-2.5 py-0.5 rounded-full border border-white/80 shadow-lg tracking-wider flex items-center gap-1 z-20">
+          <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+          CROMA LV.{dragon.level}
+        </div>
+      ) : isTitanPermanent ? (
         <div className="absolute -bottom-2 bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 text-white font-tech font-bold text-xs px-2.5 py-0.5 rounded-full border border-amber-300 shadow-lg tracking-wider flex items-center gap-1 z-20">
           <span className="w-2 h-2 rounded-full bg-yellow-300 animate-ping" />
           TITÃ LV.{dragon.level}
